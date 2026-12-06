@@ -1,0 +1,17 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model IEnumerable<BienTheSanPham>
+<div class="table-scroll">
+	<table class="product-table">
+		<thead><tr><th>HÌNH ẢNH</th><th>SẢN PHẨM</th><th>PHÂN LOẠI</th><th>SIZE</th><th>MÀU</th><th>GIÁ BÁN</th><th>TỒN KHO</th><th>TRẠNG THÁI</th></tr></thead>
+		<tbody>
+			@foreach (var v in Model)
+			{
+				<tr><td class="product-image-cell"><img class="product-photo" src="@RoselleUi.Anh(v.HinhAnh, v.SanPham.HinhAnhChinh)" alt="@v.SanPham.TenSanPham" data-fallback loading="lazy"></td><td><a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@v.SanPhamId"><b>@v.SanPham.TenSanPham</b></a><small>@v.Sku</small></td><td>@v.SanPham.DanhMuc.TenDanhMuc</td><td>@v.KichCo.TenKichCo</td><td>@v.MauSac.TenMau</td><td class="money">@RoselleUi.Tien(v.GiaBan ?? v.SanPham.GiaNiemYet)</td><td>@v.SoLuongTon</td><td><span class="pill @(v.SoLuongTon <= v.MucCanhBaoTon ? "warn" : "")">@(v.TrangThai != true || v.SanPham.TrangThai == "NgungBan" ? "Ngừng bán" : v.SoLuongTon == 0 ? "Hết hàng" : v.SoLuongTon <= v.MucCanhBaoTon ? "Sắp hết" : "Sẵn sàng")</span></td></tr>
+			}
+			@if (!Model.Any())
+			{
+				<tr><td colspan="8" class="empty">Không tìm thấy sản phẩm phù hợp.</td></tr>
+			}
+		</tbody>
+	</table>
+</div>

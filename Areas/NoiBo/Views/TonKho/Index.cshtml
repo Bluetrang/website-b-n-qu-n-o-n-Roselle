@@ -1,0 +1,17 @@
+﻿@model TonKhoViewModel
+@{ViewData["Title"]="Quản lý tồn kho";}
+@section Actions{<a class="button primary" asp-controller="NhapHang" asp-action="Tao">＋ Nhập hàng</a>}
+<div class="card">
+<div class="toolbar">
+<form method="get">
+<input name="tuKhoa" value="@Model.TuKhoa" placeholder="Tìm theo tên, SKU…" aria-label="Tìm kiếm">
+<select name="tonKho" aria-label="Tình trạng tồn kho">
+<option value="">Tất cả tồn kho</option>
+<option value="het" selected="@(Model.TonKho=="het")">Hết hàng</option>
+<option value="thap" selected="@(Model.TonKho=="thap")">Dưới mức cảnh báo</option>
+</select>
+<button>Tìm kiếm</button>
+</form>
+</div>
+<partial name="_BangSanPham" model="Model.BienThes"/>
+</div>

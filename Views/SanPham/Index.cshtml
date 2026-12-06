@@ -1,0 +1,170 @@
+﻿
+@model List<QuanLyBanQuanAo.Models.SanPham>
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+
+    var danhMucs = ViewBag.DanhMucs
+        as List<QuanLyBanQuanAo.Models.DanhMuc>;
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">TẤT CẢ SẢN PHẨM</h2>
+
+    @if (TempData["ThongBaoGioHang"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            @TempData["ThongBaoGioHang"] <a asp-controller="GioHang" asp-action="Index" class="fw-bold ms-2">Xem giỏ hàng</a>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["LoiGioHang"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            @TempData["LoiGioHang"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Tìm kiếm và lọc -->
+    <form asp-controller="SanPham"
+          asp-action="Index"
+          method="get"
+          class="row g-3 mb-4">
+
+        <div class="col-md-5">
+            <input type="text"
+                   name="tuKhoa"
+                   value="@ViewBag.TuKhoa"
+                   class="form-control"
+                   placeholder="Tìm tên sản phẩm..." />
+        </div>
+
+        <div class="col-md-3">
+            <select name="danhMucId" class="form-select">
+                <option value="">Tất cả danh mục</option>
+
+                @if (danhMucs != null)
+                {
+                    foreach (var dm in danhMucs)
+                    {
+                        <option value="@dm.DanhMucId"
+                                selected="@(ViewBag.DanhMucId != null &&
+                                    (int)ViewBag.DanhMucId == dm.DanhMucId)">
+                            @dm.TenDanhMuc
+                        </option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="sapXep" class="form-select">
+                <option value="moiNhat">Mới nhất</option>
+                <option value="giaTang"
+                        selected="@(ViewBag.SapXep == "giaTang")">
+                    Giá tăng dần
+                </option>
+                <option value="giaGiam"
+                        selected="@(ViewBag.SapXep == "giaGiam")">
+                    Giá giảm dần
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit"
+                    class="btn btn-danger w-100">
+                Lọc sản phẩm
+            </button>
+        </div>
+
+    </form>
+
+    <!-- Danh sách sản phẩm -->
+    <div class="row g-4">
+
+        @if (Model.Count == 0)
+        {
+            <div class="col-12 text-center py-5">
+                <h5>Không tìm thấy sản phẩm phù hợp.</h5>
+            </div>
+        }
+        else
+        {
+            @foreach (var sp in Model)
+            {
+                var bienThe = sp.BienTheSanPhams
+                    .Where(bt => bt.TrangThai == true)
+                    .ToList();
+
+                decimal giaThapNhat = bienThe
+                    .Where(bt => bt.GiaBan.HasValue)
+                    .Select(bt => bt.GiaBan!.Value)
+                    .DefaultIfEmpty(sp.GiaNiemYet)
+                    .Min();
+
+                if (bienThe.Count == 0)
+                {
+                    giaThapNhat = sp.GiaNiemYet;
+                }
+
+                <div class="col-6 col-md-3">
+
+                    <div class="product-card h-100">
+
+                        <a asp-controller="SanPham"
+                           asp-action="ChiTiet"
+                           asp-route-id="@sp.SanPhamId">
+
+                            @if (!string.IsNullOrEmpty(sp.HinhAnhChinh))
+                            {
+                                <img src="@Url.Content(
+                                    sp.HinhAnhChinh.StartsWith("/")
+                                    ? sp.HinhAnhChinh
+                                    : "~/images/" + sp.HinhAnhChinh)"
+                                     class="product-image"
+                                     alt="@sp.TenSanPham" />
+                            }
+                            else
+                            {
+                                <div class="product-image-placeholder">
+                                    Chưa có hình ảnh
+                                </div>
+                            }
+
+                        </a>
+
+                        <div class="product-info">
+
+                            <small class="text-muted">
+                                @sp.DanhMuc?.TenDanhMuc
+                            </small>
+
+                            <a asp-controller="SanPham"
+                               asp-action="ChiTiet"
+                               asp-route-id="@sp.SanPhamId"
+                               class="product-name">
+                                @sp.TenSanPham
+                            </a>
+
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <div class="product-price">
+                                    @giaThapNhat.ToString("N0")đ
+                                </div>
+                                <partial name="_NutGioHang" model="sp" />
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+        }
+
+    </div>
+
+</div>

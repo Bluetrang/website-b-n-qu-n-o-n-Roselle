@@ -1,0 +1,62 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model HoaDon
+@{Layout=null;var order=Model.DonHang;}
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hóa đơn @Model.SoHoaDon</title>
+<link rel="stylesheet" href="~/roselle/design.css">
+<link rel="stylesheet" href="~/roselle/mvc.css">
+</head>
+<body>
+<div class="invoice-print">
+<div class="actions">
+<a class="button" asp-action="Index">← Danh sách hóa đơn</a>
+<button class="primary" type="button" onclick="window.print()">In hóa đơn</button>
+</div>
+<h1>ROSELLE</h1>
+<h2>Hóa đơn @Model.SoHoaDon</h2>
+<p>Đơn hàng: @order.MaDonHang<br>Ngày lập: @Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</p>
+<p>
+<b>@order.HoTenNguoiNhan</b>
+<br>@order.SoDienThoaiNhan<br>@order.DiaChiNhan</p>
+<table>
+<thead>
+<tr>
+<th>SẢN PHẨM</th>
+<th>SL</th>
+<th>ĐƠN GIÁ</th>
+<th>THÀNH TIỀN</th>
+</tr>
+</thead>
+<tbody>@foreach(var l in order.ChiTietDonHangs){<tr>
+<td>@l.TenSanPhamLucMua<small>@l.SkulucMua · @l.KichCoLucMua / @l.MauSacLucMua</small>
+</td>
+<td>@l.SoLuong</td>
+<td>@RoselleUi.Tien(l.DonGiaLucMua)</td>
+<td>@RoselleUi.Tien(l.SoLuong*l.DonGiaLucMua)</td>
+</tr>}</tbody>
+</table>
+<div class="total-row">
+<span>Tiền hàng</span>
+<b>@RoselleUi.Tien(order.TienHang)</b>
+</div>
+<div class="total-row">
+<span>Giảm giá</span>
+<b>@RoselleUi.Tien(order.TienGiam)</b>
+</div>
+<div class="total-row">
+<span>Phí vận chuyển</span>
+<b>@RoselleUi.Tien(order.PhiVanChuyen)</b>
+</div>
+<div class="total-row">
+<b>Tổng thanh toán</b>
+<strong>@RoselleUi.Tien(Model.TongTien)</strong>
+</div>
+<p>@order.PhuongThucThanhToan · @RoselleUi.TrangThai(order.TrangThaiThanhToan)</p>
+<p>Cảm ơn bạn đã lựa chọn ROSELLE 🌷</p>
+</div>
+</body>
+</html>

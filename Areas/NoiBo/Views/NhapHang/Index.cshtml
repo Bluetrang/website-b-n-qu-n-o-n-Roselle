@@ -1,0 +1,33 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model List<PhieuNhap>
+@{ViewData["Title"]="Quản lý nhập hàng";}
+@section Actions{<a class="button primary" asp-action="Tao">＋ Tạo phiếu nhập</a>}
+<div class="card table-scroll">
+<table>
+<thead>
+<tr>
+<th>MÃ PHIẾU</th>
+<th>NHÀ CUNG CẤP</th>
+<th>NHÂN VIÊN</th>
+<th>SỐ LƯỢNG</th>
+<th>TIỀN NHẬP</th>
+<th>NGÀY NHẬP</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>@foreach(var p in Model){<tr>
+<td>PN@p.PhieuNhapId</td>
+<td>@p.NhaCungCap.TenNhaCungCap</td>
+<td>@p.NhanVienLap.HoTen</td>
+<td>@p.ChiTietPhieuNhaps.Sum(l=>l.SoLuongNhap)</td>
+<td>@RoselleUi.Tien(p.ChiTietPhieuNhaps.Sum(l=>l.SoLuongNhap*l.DonGiaNhap))</td>
+<td>@p.NgayNhap.ToString("dd/MM/yyyy HH:mm")</td>
+<td>
+<a class="text-btn" asp-action="ChiTiet" asp-route-id="@p.PhieuNhapId">Chi tiết ↗</a>
+</td>
+</tr>}@if(!Model.Any()){<tr>
+<td colspan="7" class="empty">Chưa có phiếu nhập.</td>
+</tr>}</tbody>
+</table>
+</div>

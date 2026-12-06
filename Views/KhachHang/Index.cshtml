@@ -1,0 +1,103 @@
+﻿@model IEnumerable<QuanLyBanQuanAo.Models.KhachHang>
+
+@{
+    ViewData["Title"] = "Quản lý khách hàng";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+}
+
+<div class="container-fluid mt-4">
+
+    <h2>QUẢN LÝ KHÁCH HÀNG</h2>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["ThongBao"]
+        </div>
+    }
+
+    <form method="get" asp-action="Index" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="tuKhoa"
+                   class="form-control"
+                   placeholder="Nhập tên hoặc số điện thoại khách hàng..." />
+
+            <button type="submit" class="btn btn-primary">
+                Tìm kiếm
+            </button>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Mã KH</th>
+                <th>Họ tên</th>
+                <th>Số điện thoại</th>
+                <th>Email</th>
+                <th>Ngày đăng ký</th>
+                <th>Điểm tích lũy</th>
+                <th>Trạng thái</th>
+                <th>Chức năng</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var kh in Model)
+            {
+                <tr>
+                    <td>@kh.KhachHangId</td>
+                    <td>@kh.HoTen</td>
+                    <td>@kh.SoDienThoai</td>
+                    <td>@kh.TaiKhoan.Email</td>
+                    <td>@kh.NgayDangKy.ToString("dd/MM/yyyy")</td>
+                    <td>@kh.DiemTichLuy</td>
+
+                    <td>
+                        @if (kh.TaiKhoan.TrangThai == "HoatDong")
+                        {
+                            <span class="badge bg-success">Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Đã khóa</span>
+                        }
+                    </td>
+
+                    <td>
+                        <a asp-action="ChiTiet"
+                           asp-route-id="@kh.KhachHangId"
+                           class="btn btn-info btn-sm">
+                            Chi tiết
+                        </a>
+
+                        @if (User.IsInRole("QuanTri"))
+                        {
+                            <a asp-action="Sua"
+                               asp-route-id="@kh.KhachHangId"
+                               class="btn btn-warning btn-sm">
+                                Sửa
+                            </a>
+
+                            <form asp-action="Khoa"
+                                  asp-route-id="@kh.KhachHangId"
+                                  method="post"
+                                  class="d-inline">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm">
+                                    @(kh.TaiKhoan.TrangThai == "HoatDong"
+                                        ? "Khóa"
+                                        : "Mở khóa")
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

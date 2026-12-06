@@ -1,0 +1,97 @@
+﻿@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+}
+<style>
+    .au-wrap { min-height: 70vh; display: flex; align-items: center; }
+    .au-card { border: 0; border-radius: 24px; box-shadow: 0 8px 30px rgba(224,82,127,.15); overflow: hidden; }
+    .au-side { background: linear-gradient(160deg, #ffe4ee 0%, #fff0f5 60%, #fff 100%); padding: 2.5rem 2rem; display: flex; flex-direction: column; justify-content: center; }
+    .au-side h3 { color: #e0527f; font-weight: 800; letter-spacing: .04em; }
+    .au-side li { margin-bottom: .6rem; color: #555; }
+    .au-form { padding: 2.5rem 2.2rem; }
+    .au-form h2 { font-weight: 800; color: #e0527f; }
+    .au-input { border-radius: 12px; padding: .7rem .95rem; }
+    .au-input:focus { border-color: #e0527f; box-shadow: 0 0 0 .2rem rgba(224,82,127,.15); }
+    .au-pass { position: relative; }
+    .au-pass .au-eye { position: absolute; right: .6rem; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #888; font-size: .85rem; padding: .2rem .5rem; }
+    .au-btn { background: #e0527f; border: 0; color: #fff; border-radius: 999px; padding: .75rem; font-weight: 700; letter-spacing: .03em; }
+    .au-btn:hover { background: #c93b67; color: #fff; }
+    .au-hint { font-size: .8rem; color: #888; }
+</style>
+
+<div class="container au-wrap my-4" style="max-width: 920px;">
+    <div class="card au-card w-100">
+        <div class="row g-0">
+            <div class="col-md-5 au-side d-none d-md-flex">
+                <h3 class="mb-3">ROSELLE 🌸</h3>
+                <p class="text-muted">Chào mừng bạn trở lại! Đăng nhập để:</p>
+                <ul class="list-unstyled small mb-0">
+                    <li>🛍️ Thêm sản phẩm vào giỏ hàng và đặt hàng</li>
+                    <li>🚚 Theo dõi đơn hàng và ngày dự kiến giao</li>
+                    <li>💳 Thanh toán COD, chuyển khoản hoặc MoMo</li>
+                </ul>
+            </div>
+            <div class="col-md-7 au-form bg-white">
+                <h2 class="mb-1">Đăng nhập</h2>
+                <p class="text-muted small mb-4">Dùng số điện thoại hoặc email bạn đã đăng ký.</p>
+
+                @if (TempData["ThongBao"] != null)
+                {
+                    <div class="alert alert-success rounded-3">@TempData["ThongBao"]</div>
+                }
+                @if (TempData["ThongBaoDangNhap"] != null)
+                {
+                    <div class="alert alert-info rounded-3">@TempData["ThongBaoDangNhap"]</div>
+                }
+                @if (ViewBag.Loi != null)
+                {
+                    <div class="alert alert-danger rounded-3">@ViewBag.Loi</div>
+                }
+
+                <form asp-controller="DangNhap" asp-action="Index" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Số điện thoại hoặc Email</label>
+                        <input type="text" name="tenDangNhap" class="form-control au-input" placeholder="Nhập số điện thoại hoặc email" autocomplete="username" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mật khẩu</label>
+                        <div class="au-pass">
+                            <input type="password" name="matKhau" class="form-control au-input pe-5" placeholder="Nhập mật khẩu" autocomplete="current-password" required />
+                            <button type="button" class="au-eye" tabindex="-1">Hiện</button>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="ghiNho" name="ghiNho" value="true">
+                        <label class="form-check-label text-muted small" for="ghiNho">Ghi nhớ đăng nhập 7 ngày</label>
+                    </div>
+
+                    <button type="submit" class="au-btn w-100">ĐĂNG NHẬP</button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <span class="text-muted small">Chưa có tài khoản?</span>
+                    <a asp-controller="DangKy" asp-action="Index" class="fw-bold text-decoration-none ms-1" style="color:#e0527f;">Đăng ký ngay</a>
+                </div>
+                <div class="text-center mt-3 small text-muted">
+                    Bạn là nhân viên hoặc chủ shop?
+                    <a asp-controller="CongVao" asp-action="Index" class="text-decoration-none" style="color:#e0527f;">Chọn cổng đăng nhập khác</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('.au-eye').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var i = b.parentElement.querySelector('input');
+            var an = i.type === 'password';
+            i.type = an ? 'text' : 'password';
+            b.textContent = an ? 'Ẩn' : 'Hiện';
+        });
+    });
+</script>

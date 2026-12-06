@@ -1,0 +1,63 @@
+﻿@model QuanLyBanQuanAo.Models.KhachHang
+
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h2>THÔNG TIN KHÁCH HÀNG</h2>
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Mã khách hàng</th>
+            <td>@Model.KhachHangId</td>
+        </tr>
+
+        <tr>
+            <th>Họ tên</th>
+            <td>@Model.HoTen</td>
+        </tr>
+
+        <tr>
+            <th>Số điện thoại</th>
+            <td>@Model.SoDienThoai</td>
+        </tr>
+
+        <tr>
+            <th>Email</th>
+            <td>@Model.TaiKhoan.Email</td>
+        </tr>
+
+        <tr>
+            <th>Ngày sinh</th>
+            <td>@Model.NgaySinh?.ToString("dd/MM/yyyy")</td>
+        </tr>
+
+        <tr>
+            <th>Địa chỉ</th>
+            <td>@Model.DiaChi</td>
+        </tr>
+
+        <tr>
+            <th>Điểm tích lũy</th>
+            <td>@Model.DiemTichLuy</td>
+        </tr>
+
+        <tr>
+            <th>Ngày đăng ký</th>
+            <td>@Model.NgayDangKy.ToString("dd/MM/yyyy")</td>
+        </tr>
+
+        <tr>
+            <th>Trạng thái</th>
+            <td>@Model.TaiKhoan.TrangThai</td>
+        </tr>
+    </table>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Quay lại
+    </a>
+
+</div>

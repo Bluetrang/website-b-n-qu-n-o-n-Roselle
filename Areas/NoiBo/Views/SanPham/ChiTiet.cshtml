@@ -1,0 +1,30 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model SanPham
+@{ViewData["Title"]="Chi tiết sản phẩm";}
+@section Actions{<a class="button" asp-action="Index">← Danh sách sản phẩm</a>}
+<div class="details-grid">
+<div class="card">
+<img src="@RoselleUi.Anh(Model.HinhAnhChinh)" alt="@Model.TenSanPham" data-fallback style="width:100%;max-height:500px;object-fit:contain">
+<h2>@Model.TenSanPham</h2>
+<p>@Model.DanhMuc.TenDanhMuc · @RoselleUi.Tien(Model.GiaNiemYet)</p>
+<p class="description">@Model.MoTa</p>@if(!string.IsNullOrEmpty(Model.HuongDanSize)){<h3>Hướng dẫn chọn size</h3>
+<p class="description">@Model.HuongDanSize</p>}</div>
+<div class="card">
+<h2>Biến thể sản phẩm</h2>
+<table>
+<thead>
+<tr>
+<th>SKU / SIZE / MÀU</th>
+<th>GIÁ</th>
+<th>TỒN</th>
+</tr>
+</thead>
+<tbody>@foreach(var v in Model.BienTheSanPhams){<tr>
+<td>@v.Sku<small>@v.KichCo.TenKichCo / @v.MauSac.TenMau</small>
+</td>
+<td>@RoselleUi.Tien(v.GiaBan??Model.GiaNiemYet)</td>
+<td>@v.SoLuongTon</td>
+</tr>}</tbody>
+</table>
+</div>
+</div>

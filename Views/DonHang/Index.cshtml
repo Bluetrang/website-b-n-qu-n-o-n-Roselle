@@ -1,0 +1,89 @@
+﻿@model IEnumerable<QuanLyBanQuanAo.Models.DonHang>
+@using QuanLyBanQuanAo.Models
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+}
+
+<div class="container my-5">
+    <h2 class="fw-bold mb-4">ĐƠN HÀNG CỦA TÔI</h2>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success rounded-3 mb-4">@TempData["ThongBao"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 border rounded-4 bg-light">
+            <h5 class="text-muted">Bạn chưa có đơn hàng nào!</h5>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <table class="table align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Người nhận</th>
+                        <th>Tổng tiền</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var don in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@don.MaDonHang</td>
+                            <td>@don.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@don.HoTenNguoiNhan</td>
+                            <td class="fw-bold text-danger">@don.TongTien.ToString("N0")đ</td>
+                            <td>
+                                <div class="small">@ThanhToanHelper.TenPhuongThuc(don.PhuongThucThanhToan)</div>
+                                @{ var ttt = ThanhToanHelper.TrangThaiThanhToan(don.TrangThaiThanhToan); }
+                                <span class="badge @ttt.Css">@ttt.Text</span>
+                            </td>
+                            <td>
+                                @if (don.TrangThaiDonHang == "ChoXacNhan")
+                                {
+                                    <span class="badge bg-warning text-dark">Chờ xác nhận</span>
+                                }
+                                else if (don.TrangThaiDonHang == "DangDongGoi")
+                                {
+                                    <span class="badge bg-info text-white">Đang đóng gói</span>
+                                }
+                                else if (don.TrangThaiDonHang == "DaXacNhan")
+                                {
+                                    <span class="badge bg-info">Đã xác nhận</span>
+                                }
+                                else if (don.TrangThaiDonHang == "DangGiao")
+                                {
+                                    <span class="badge bg-primary">Đang giao</span>
+                                }
+                                else if (don.TrangThaiDonHang == "HoanThanh")
+                                {
+                                    <span class="badge bg-success">Hoàn thành</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Đã hủy</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@don.DonHangId" class="btn btn-outline-danger btn-sm rounded-pill px-3">Chi tiết</a>
+                                @if (don.PhuongThucThanhToan != "COD" && don.TrangThaiThanhToan == "ChuaThanhToan" && don.TrangThaiDonHang != "DaHuy")
+                                {
+                                    <a asp-controller="DonHang" asp-action="ThanhToan" asp-route-id="@don.DonHangId" class="btn btn-danger btn-sm rounded-pill px-3 ms-1">Thanh toán</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

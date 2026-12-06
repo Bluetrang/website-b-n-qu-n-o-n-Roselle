@@ -1,0 +1,28 @@
+﻿@model List<DongKiemKe>
+@{ViewData["Title"]="Kiểm kê hàng hóa";}
+@section Actions{<a class="button primary" asp-action="Tao">＋ Tạo phiếu kiểm kê</a>}
+<div class="card table-scroll">
+<table>
+<thead>
+<tr>
+<th>MÃ PHIẾU</th>
+<th>SẢN PHẨM</th>
+<th>TỒN SỔ → THỰC TẾ</th>
+<th>CHÊNH LỆCH</th>
+<th>LÝ DO</th>
+<th>NHÂN VIÊN / NGÀY</th>
+</tr>
+</thead>
+<tbody>@foreach(var r in Model){<tr>
+<td>KK@r.Phieu.Id</td>
+<td>@r.SanPham</td>
+<td>@r.Phieu.TonTruoc → @r.Phieu.TonThucTe</td>
+<td>@(r.Phieu.TonThucTe-r.Phieu.TonTruoc)</td>
+<td>@r.Phieu.LyDo</td>
+<td>@r.NhanVien<small>@r.Phieu.NgayTao.ToString("dd/MM/yyyy HH:mm")</small>
+</td>
+</tr>}@if(!Model.Any()){<tr>
+<td colspan="6" class="empty">Chưa có phiếu kiểm kê.</td>
+</tr>}</tbody>
+</table>
+</div>

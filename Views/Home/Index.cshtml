@@ -1,0 +1,216 @@
+﻿@model IEnumerable<QuanLyBanQuanAo.Models.SanPham>
+@{
+    ViewData["Title"] = "Trang chủ - ROSELLE Fashion 🌸";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+    var danhMucs = ViewBag.DanhMucs as List<QuanLyBanQuanAo.Models.DanhMuc>;
+}
+
+<style>
+    /* Card sản phẩm kiểu Shopee */
+    .shopee-product-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #f2e6ea;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .shopee-product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(224, 82, 127, 0.15);
+            border-color: #f8cdd8;
+        }
+
+    /* Khung ảnh tỉ lệ đứng thời trang 3:4 */
+    .shopee-thumb-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 133%;
+        background-color: #fdf7f9;
+        overflow: hidden;
+        display: block;
+    }
+
+        .shopee-thumb-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+    .shopee-product-card:hover .shopee-thumb-wrapper img {
+        transform: scale(1.05);
+    }
+
+    /* Nội dung bên dưới ảnh */
+    .shopee-card-body {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        justify-content: space-between;
+    }
+
+    .shopee-title {
+        font-size: 0.92rem;
+        font-weight: 500;
+        color: #333333;
+        line-height: 1.4;
+        height: 2.8em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        text-decoration: none;
+        margin-bottom: 6px;
+    }
+
+        .shopee-title:hover {
+            color: #e0527f;
+        }
+
+    .shopee-price {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #e0527f;
+    }
+
+    .btn-add-cart-icon {
+        background-color: #fff0f5;
+        color: #e0527f;
+        border: 1px solid #fce4ec;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .btn-add-cart-icon:hover {
+            background-color: #e0527f;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(224, 82, 127, 0.3);
+        }
+</style>
+
+<!-- Banner Hero -->
+<div class="container my-4">
+    <div class="p-5 text-center rounded-4 shadow-sm" style="background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 100%);">
+        <h1 class="fw-bold display-5 mb-2" style="color: #e0527f;">ROSELLE FASHION</h1>
+        <p class="fs-5 text-secondary mb-4">Vẻ đẹp nữ tính · Tôn vinh phong cách của riêng bạn</p>
+        <a asp-controller="SanPham" asp-action="Index" class="btn btn-lg rounded-pill px-5 fw-bold text-white shadow-sm" style="background-color: #e0527f;">Khám phá ngay ✨</a>
+    </div>
+</div>
+
+<!-- Danh mục sản phẩm -->
+<div class="container my-4">
+    <div class="row g-3">
+        @if (danhMucs != null && danhMucs.Any())
+        {
+            @foreach (var dm in danhMucs)
+            {
+                <div class="col-6 col-md-3">
+                    <a asp-controller="SanPham" asp-action="Index" asp-route-danhMucId="@dm.DanhMucId" class="card text-center text-decoration-none border-0 shadow-sm rounded-4 p-3 h-100" style="background-color: #fff0f5;">
+                        <span class="fw-bold text-dark">@dm.TenDanhMuc</span>
+                    </a>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<!-- Lưới sản phẩm kiểu Shopee -->
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0" style="color: #e0527f;">🌸 GỢI Ý HÔM NAY CHO NÀNG</h4>
+            <small class="text-muted">Các mẫu thiết kế mới nhất và bán chạy tại cửa hàng</small>
+        </div>
+        <a asp-controller="SanPham" asp-action="Index" class="text-decoration-none fw-semibold" style="color: #e0527f;">Xem tất cả →</a>
+    </div>
+
+    @if (TempData["LoiGioHang"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            @TempData["LoiGioHang"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ThongBaoGioHang"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            @TempData["ThongBaoGioHang"]
+            <a asp-controller="GioHang" asp-action="Index" class="fw-bold text-success ms-2 text-decoration-underline">Xem giỏ hàng ngay</a>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5 border rounded-4 bg-light">
+            <p class="text-muted mb-0">Chưa có sản phẩm nào trong cơ sở dữ liệu.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+            @foreach (var sp in Model)
+            {
+                var bienThes = sp.BienTheSanPhams?.Where(b => b.TrangThai == true).ToList();
+                decimal giaBan = (bienThes != null && bienThes.Any(b => b.GiaBan.HasValue))
+                    ? bienThes.Where(b => b.GiaBan.HasValue).Min(b => b.GiaBan!.Value)
+                    : sp.GiaNiemYet;
+
+                <div class="col">
+                    <div class="shopee-product-card">
+                        <!-- 1. HÌNH ẢNH SẢN PHẨM PHÍA TRÊN -->
+                        <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@sp.SanPhamId" class="shopee-thumb-wrapper">
+                            @if (!string.IsNullOrEmpty(sp.HinhAnhChinh))
+                            {
+                                <img src="@Url.Content("~/images/" + sp.HinhAnhChinh)"
+                                     alt="@sp.TenSanPham"
+                                     loading="lazy"
+                                     onerror="this.onerror=null; this.src='/images/placeholder.jpg';" />
+                            }
+                            else
+                            {
+                                <div class="d-flex align-items-center justify-content-center h-100 text-muted small">
+                                    Đang cập nhật ảnh
+                                </div>
+                            }
+                        </a>
+
+                        <!-- 2. PHẦN TÊN, GIÁ VÀ GIỎ HÀNG PHÍA DƯỚI -->
+                        <div class="shopee-card-body">
+                            <!-- Tên sản phẩm tối đa 2 dòng -->
+                            <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@sp.SanPhamId" class="shopee-title" title="@sp.TenSanPham">
+                                @sp.TenSanPham
+                            </a>
+
+                            <!-- Dòng giá tiền và nút giỏ hàng -->
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <div class="shopee-price">
+                                    @giaBan.ToString("N0")<span class="fs-6 fw-normal">₫</span>
+                                </div>
+
+                                <partial name="_NutGioHang" model="sp" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

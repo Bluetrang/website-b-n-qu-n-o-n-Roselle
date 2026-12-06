@@ -1,0 +1,36 @@
+﻿@model List<NhaCungCap>
+@{ViewData["Title"]="Nhà cung cấp";}
+@section Actions{<a class="button primary" asp-action="Them">＋ Nhà cung cấp</a>}
+<div class="card">
+<div class="toolbar">
+<form method="get">
+<input name="tuKhoa" value="@ViewBag.TuKhoa" placeholder="Tìm theo tên, số điện thoại…" aria-label="Tìm nhà cung cấp">
+<button>Tìm kiếm</button>
+</form>
+</div>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>MÃ NCC</th>
+<th>TÊN NHÀ CUNG CẤP</th>
+<th>ĐIỆN THOẠI</th>
+<th>EMAIL</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>@foreach(var s in Model){<tr>
+<td>NCC@s.NhaCungCapId</td>
+<td>@s.TenNhaCungCap</td>
+<td>@s.SoDienThoai</td>
+<td>@s.Email</td>
+<td>
+<a class="text-btn" asp-action="Sua" asp-route-id="@s.NhaCungCapId">Chỉnh sửa ↗</a>
+</td>
+</tr>}@if(!Model.Any()){<tr>
+<td colspan="5" class="empty">Không có nhà cung cấp phù hợp.</td>
+</tr>}</tbody>
+</table>
+</div>
+</div>

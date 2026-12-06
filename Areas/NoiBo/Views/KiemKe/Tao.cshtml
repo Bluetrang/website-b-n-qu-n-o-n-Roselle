@@ -1,0 +1,38 @@
+﻿@model KiemKeViewModel
+@{ViewData["Title"]="Tạo phiếu kiểm kê";}
+<div class="card form-card">
+<form asp-action="Tao" method="get">
+<div class="form-field">
+<label for="variant">Chọn sản phẩm / biến thể</label>
+<select id="variant" name="id">@foreach(var v in Model.BienThes){<option value="@v.BienTheId" selected="@(v.BienTheId==Model.Product)">@v.Sku — @v.SanPham.TenSanPham (@v.MauSac.TenMau / @v.KichCo.TenKichCo)</option>}</select>
+</div>
+<button type="submit">Xem tồn kho hiện tại</button>
+</form>
+<hr style="border:0;border-top:1px solid #f5dce7;margin:24px 0">
+@if(Model.BienThes.Any()){
+<form asp-action="Tao" method="post">
+<div asp-validation-summary="All">
+</div>
+<input asp-for="Product" type="hidden">
+<input asp-for="Expected" type="hidden">
+<p>Biến thể đang kiểm kê: <b>@Model.BienThes.FirstOrDefault(v=>v.BienTheId==Model.Product)?.Sku</b>
+</p>
+<p>Tồn sổ tại thời điểm mở phiếu: <b>@Model.Expected</b>
+</p>
+<div class="form-field">
+<label asp-for="Actual">Số lượng thực tế</label>
+<input asp-for="Actual" min="0" max="1000000" step="1">
+</div>
+<div class="form-field">
+<label asp-for="Note">Lý do điều chỉnh</label>
+<textarea asp-for="Note" maxlength="500" placeholder="Ví dụ: Kiểm kê định kỳ">
+</textarea>
+</div>
+<p class="subtle">Lưu phiếu sẽ cập nhật tồn kho theo số lượng thực tế. Nếu tồn kho vừa thay đổi, hãy chọn lại biến thể và tải số lượng mới.</p>
+<div class="actions">
+<a class="button" asp-action="Index">Hủy</a>
+<button class="primary">Lưu & cập nhật tồn kho</button>
+</div>
+</form>
+}else{<p class="empty">Chưa có sản phẩm để kiểm kê.</p>}
+</div>

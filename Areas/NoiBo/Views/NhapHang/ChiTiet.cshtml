@@ -1,0 +1,32 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model PhieuNhap
+@{ViewData["Title"]="Chi tiết phiếu nhập";}
+@section Actions{<a class="button" asp-action="Index">← Danh sách phiếu nhập</a>}
+<div class="card">
+<h2>Phiếu PN@Model.PhieuNhapId</h2>
+<p>Nhà cung cấp: <b>@Model.NhaCungCap.TenNhaCungCap</b>
+<br>Người lập: @Model.NhanVienLap.HoTen<br>Ngày nhập: @Model.NgayNhap.ToString("dd/MM/yyyy HH:mm")</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>SẢN PHẨM / BIẾN THỂ</th>
+<th>SỐ LƯỢNG</th>
+<th>ĐƠN GIÁ NHẬP</th>
+<th>THÀNH TIỀN</th>
+</tr>
+</thead>
+<tbody>@foreach(var l in Model.ChiTietPhieuNhaps){<tr>
+<td>@l.BienThe.SanPham.TenSanPham<small>@l.BienThe.Sku</small>
+</td>
+<td>@l.SoLuongNhap</td>
+<td>@RoselleUi.Tien(l.DonGiaNhap)</td>
+<td>@RoselleUi.Tien(l.SoLuongNhap*l.DonGiaNhap)</td>
+</tr>}</tbody>
+</table>
+</div>
+<div class="total-row">
+<b>Tổng tiền nhập</b>
+<strong>@RoselleUi.Tien(Model.ChiTietPhieuNhaps.Sum(l=>l.SoLuongNhap*l.DonGiaNhap))</strong>
+</div>
+</div>

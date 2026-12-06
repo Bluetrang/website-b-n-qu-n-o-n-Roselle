@@ -1,0 +1,16 @@
+{
+  "ThanhToan": {
+    "NganHang": {
+      "MaNganHang": "VCB",
+      "TenNganHang": "Vietcombank",
+      "SoTaiKhoan": "1035062769",
+      "TenChuTaiKhoan": "NGUYEN THI TRANG"
+
+    },
+    "Momo": {
+      "SoDienThoai": "0339798485",
+      "TenChuTaiKhoan": "NGUYEN THI TRANG",
+      "AnhQR": "momo-qr.png"
+    }
+  }
+}

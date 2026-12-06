@@ -1,0 +1,35 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model List<DonHang>
+@{ViewData["Title"]="Bàn giao vận chuyển";}
+<div class="card table-scroll">
+<table>
+<thead>
+<tr>
+<th>ĐƠN HÀNG</th>
+<th>NGƯỜI NHẬN</th>
+<th>ĐỊA CHỈ</th>
+<th>TRẠNG THÁI</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>@foreach(var o in Model){<tr>
+<td>
+<a asp-controller="QuanLyDonHang" asp-action="ChiTiet" asp-route-id="@o.DonHangId">
+<b>@o.MaDonHang</b>
+</a>
+<small>@o.NgayDat.ToString("dd/MM/yyyy")</small>
+</td>
+<td>@o.HoTenNguoiNhan<small>@o.SoDienThoaiNhan</small>
+</td>
+<td>@o.DiaChiNhan<small>@o.GhiChu</small>
+</td>
+<td>
+<span class="pill @RoselleUi.MauTrangThai(o.TrangThaiDonHang)">@RoselleUi.TrangThai(o.TrangThaiDonHang)</span>
+</td>
+<td>@if(RoselleUi.DaXacNhanChuaGiao(o.TrangThaiDonHang)){<a class="text-btn" asp-action="BanGiao" asp-route-id="@o.DonHangId">Bàn giao →</a>}else{<a class="text-btn" asp-controller="QuanLyDonHang" asp-action="ChiTiet" asp-route-id="@o.DonHangId">Chi tiết ↗</a>}</td>
+</tr>}@if(!Model.Any()){<tr>
+<td colspan="5" class="empty">Chưa có đơn hàng để bàn giao.</td>
+</tr>}</tbody>
+</table>
+</div>

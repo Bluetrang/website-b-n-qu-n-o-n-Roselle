@@ -1,0 +1,60 @@
+﻿@model List<NhanVien>
+@{
+    ViewData["Title"]="Nhân viên";
+    ViewData["Description"]="Duyệt tài khoản đăng ký, phân quyền và khóa hoặc mở khóa nhân viên.";
+    int myId=int.TryParse(User.FindFirst("NhanVienId")?.Value,out var parsed)?parsed:0;
+    int choDuyet=Model.Count(n=>n.TaiKhoan.TrangThai!="HoatDong");
+}
+@if(choDuyet>0){<div class="notice error" role="status">Có @choDuyet tài khoản chưa kích hoạt (đăng ký mới hoặc đang bị khóa). Bấm “Duyệt” để cho phép đăng nhập.</div>}
+<div class="card">
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>NHÂN VIÊN</th>
+<th>TÀI KHOẢN</th>
+<th>VAI TRÒ</th>
+<th>TRẠNG THÁI</th>
+<th>THAO TÁC</th>
+</tr>
+</thead>
+<tbody>
+@foreach(var n in Model){
+    bool active=n.TaiKhoan.TrangThai=="HoatDong";
+    bool self=n.NhanVienId==myId;
+    string current=n.TaiKhoan.VaiTro.TenVaiTro=="QuanLyKho"?"Kho":n.TaiKhoan.VaiTro.TenVaiTro;
+<tr>
+<td><b>@n.HoTen</b>@if(self){<small>(Bạn)</small>}<small>@n.SoDienThoai</small></td>
+<td>@n.TaiKhoan.TenDangNhap<small>@n.TaiKhoan.Email</small></td>
+<td>
+<form asp-action="DoiVaiTro" method="post" class="actions">
+<input type="hidden" name="id" value="@n.NhanVienId">
+<select name="viTri" disabled="@self" aria-label="Vai trò">
+<option value="BanHang" selected="@(current=="BanHang")">Bán hàng</option>
+<option value="Kho" selected="@(current=="Kho")">Kho</option>
+<option value="QuanTri" selected="@(current=="QuanTri")">Chủ cửa hàng</option>
+</select>
+@if(!self){<button>Lưu</button>}
+</form>
+</td>
+<td><span class="pill @(active?"":"warn")">@(active?"Đang hoạt động":"Chưa kích hoạt")</span></td>
+<td>
+<div class="actions">
+@if(!active){<form asp-action="Duyet" method="post"><input type="hidden" name="id" value="@n.NhanVienId"><button class="primary">✓ Duyệt</button></form>}
+else if(!self){<form asp-action="Khoa" method="post"><input type="hidden" name="id" value="@n.NhanVienId"><button>Khóa</button></form>}
+</div>
+<details>
+<summary class="text-btn">Đặt lại mật khẩu</summary>
+<form asp-action="DatLaiMatKhau" method="post" class="actions">
+<input type="hidden" name="id" value="@n.NhanVienId">
+<input type="password" name="matKhauMoi" minlength="8" maxlength="100" placeholder="Mật khẩu mới (≥ 8 ký tự)" required autocomplete="new-password">
+<button>Đặt lại</button>
+</form>
+</details>
+</td>
+</tr>}
+@if(!Model.Any()){<tr><td colspan="5" class="empty">Chưa có nhân viên nào.</td></tr>}
+</tbody>
+</table>
+</div>
+</div>

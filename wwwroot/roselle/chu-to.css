@@ -1,0 +1,66 @@
+/* Chu to hon cho giao dien nhan vien / chu shop (nap sau design.css va mvc.css).
+   Muon to nua hoac nho lai: chi sua cac so px duoi day. */
+body{font-size:15px}
+aside{width:250px}
+main{margin-left:250px}
+.brand{font-size:30px}
+.brand small{font-size:10px}
+.store{font-size:13px}
+.store span{font-size:13px}
+.nav-label{font-size:11px}
+nav button,nav a,aside nav a{font-size:14px}
+nav button span,nav a span{font-size:19px}
+.aside-bottom{font-size:13px}
+header{height:72px;font-size:13px}
+.role-badge{font-size:12px}
+section{padding:30px 32px}
+h1{font-size:30px}
+h2{font-size:17px}
+p{font-size:14px}
+.page-heading p{font-size:14px}
+.card-head small{font-size:12px}
+.stat label{font-size:13px}
+.stat strong{font-size:30px}
+.stat small{font-size:12px}
+.chart-total{font-size:28px}
+.chart-total small{font-size:12px}
+.sales-controls label{font-size:12px}
+.sales-controls select,.sales-controls input{font-size:13px}
+.sales-bar span{font-size:10px}
+.stock-alert strong{font-size:14px}
+.stock-alert small{font-size:12px}
+.pill{font-size:12px;padding:6px 10px}
+button{font-size:13px}
+.toolbar input,.toolbar select{font-size:13px}
+input,select{font-size:14px}
+th{font-size:11px;padding:14px 12px}
+td{font-size:14px;padding:15px 12px}
+td small{font-size:12px}
+td .text-btn,.text-btn{font-size:13px}
+.footnote{font-size:12px}
+.product-info h3{font-size:14px}
+.cart-row p{font-size:13px}
+.line-item b{font-size:13px}
+.line-item small{font-size:11px}
+.customer-box{font-size:13px}
+.order-tabs button{font-size:12px}
+.order-count{font-size:12px}
+.order-count strong{font-size:24px}
+.status-line{font-size:13px}
+.rank{font-size:11px;width:22px;height:22px}
+.notice{font-size:14px}
+.dialog label{font-size:14px}
+footer{font-size:12px}
+/* Trang dang nhap / dang ky noi bo */
+.auth-form label{font-size:13px}
+.auth-form input{font-size:14px}
+.auth-form>p{font-size:14px}
+.auth-form .remember{font-size:13px}
+.auth-form .primary{font-size:14px}
+.auth-form>.eyebrow,.auth-story .eyebrow{font-size:11px}
+.role-tile b{font-size:14px}
+.role-tile small{font-size:12px}
+.story-note{font-size:13px}
+.login-help{font-size:13px}
+.login-footer,.login-top>span{font-size:12px}
+.login-top .internal-tag{font-size:11px}

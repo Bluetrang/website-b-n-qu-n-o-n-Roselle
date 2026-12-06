@@ -1,0 +1,81 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model DonHang
+@{ViewData["Title"]="Chi tiết đơn hàng";}
+@section Actions{<a class="button" asp-action="Index">← Danh sách đơn hàng</a>}
+<div class="details-grid">
+<div class="card">
+<div class="card-head">
+<h2>Đơn #@Model.MaDonHang</h2>
+<span class="pill @RoselleUi.MauTrangThai(Model.TrangThaiDonHang)">@RoselleUi.TrangThai(Model.TrangThaiDonHang)</span>
+</div>
+<p class="subtle">Ngày tạo @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>SẢN PHẨM</th>
+<th>SIZE / MÀU</th>
+<th>SỐ LƯỢNG</th>
+<th>ĐƠN GIÁ</th>
+<th>THÀNH TIỀN</th>
+</tr>
+</thead>
+<tbody>@foreach(var l in Model.ChiTietDonHangs){<tr>
+<td>
+<b>@l.TenSanPhamLucMua</b>
+<small>@l.SkulucMua</small>
+</td>
+<td>@l.KichCoLucMua / @l.MauSacLucMua</td>
+<td>@l.SoLuong</td>
+<td class="money">@RoselleUi.Tien(l.DonGiaLucMua)</td>
+<td class="money">@RoselleUi.Tien(l.DonGiaLucMua*l.SoLuong)</td>
+</tr>}</tbody>
+</table>
+</div>
+<div class="total-row">
+<span>Tiền hàng</span>
+<b>@RoselleUi.Tien(Model.TienHang)</b>
+</div>
+<div class="total-row">
+<span>Giảm giá</span>
+<b>@RoselleUi.Tien(Model.TienGiam)</b>
+</div>
+<div class="total-row">
+<span>Phí vận chuyển</span>
+<b>@RoselleUi.Tien(Model.PhiVanChuyen)</b>
+</div>
+<div class="total-row">
+<b>Tổng thanh toán</b>
+<strong>@RoselleUi.Tien(Model.TongTien)</strong>
+</div>
+@if(Model.HoaDon!=null){<a class="button" asp-controller="HoaDon" asp-action="In" asp-route-id="@Model.HoaDon.HoaDonId">In hóa đơn ↗</a>}</div>
+<div class="card order-detail-panel">
+<h2>🌷 Thông tin người nhận</h2>
+<div class="customer-box">
+<b>@Model.HoTenNguoiNhan</b>
+<br>Điện thoại: @Model.SoDienThoaiNhan<br>Địa chỉ: @Model.DiaChiNhan</div>
+<p>Thanh toán: @RoselleUi.TrangThai(Model.PhuongThucThanhToan)</p>
+<span class="pill @(Model.TrangThaiThanhToan=="DaThanhToan"?"":"warn")">@RoselleUi.TrangThai(Model.TrangThaiThanhToan)</span>
+@if(Model.PhuongThucThanhToan!="COD"&&Model.TrangThaiThanhToan!="DaThanhToan"&&Model.TrangThaiDonHang!="DaHuy"){<form asp-action="XacNhanThanhToan" method="post" class="actions"><input type="hidden" name="id" value="@Model.DonHangId"><button class="primary">✓ Xác nhận đã nhận tiền</button></form>}@if(!string.IsNullOrEmpty(Model.GhiChu)){<div class="customer-box description">@Model.GhiChu</div>}
+<div class="actions">
+@if(Model.TrangThaiDonHang=="ChoXacNhan"){
+<form asp-action="CapNhatTrangThai" method="post">
+<input type="hidden" name="id" value="@Model.DonHangId">
+<input type="hidden" name="trangThaiMoi" value="Đã hủy">
+<button>Từ chối đơn</button>
+</form>
+<form asp-action="CapNhatTrangThai" method="post">
+<input type="hidden" name="id" value="@Model.DonHangId">
+<input type="hidden" name="trangThaiMoi" value="Đã xác nhận">
+<button class="primary">✓ Xác nhận đơn</button>
+</form>
+}else if(RoselleUi.DaXacNhanChuaGiao(Model.TrangThaiDonHang)){<a class="button primary" asp-controller="GiaoHang" asp-action="BanGiao" asp-route-id="@Model.DonHangId">→ Bàn giao vận chuyển</a>}
+else if(Model.TrangThaiDonHang=="DangGiao"){<form asp-action="CapNhatTrangThai" method="post">
+<input type="hidden" name="id" value="@Model.DonHangId">
+<input type="hidden" name="trangThaiMoi" value="Hoàn thành">
+<button class="primary">✓ Xác nhận giao thành công</button>
+</form>}
+else{<span class="pill">@RoselleUi.TrangThai(Model.TrangThaiDonHang)</span>}
+</div>
+</div>
+</div>

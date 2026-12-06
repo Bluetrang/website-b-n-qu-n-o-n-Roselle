@@ -1,0 +1,172 @@
+﻿@model QuanLyBanQuanAo.Models.TaiKhoan
+@{
+    ViewData["Title"] = "Thông tin tài khoản";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+    var kh = Model.KhachHang;
+    var nv = Model.NhanVien;
+    string ten = kh?.HoTen ?? nv?.HoTen ?? Model.TenDangNhap;
+    string chuCai = string.IsNullOrWhiteSpace(ten) ? "?" : ten.Trim().Substring(0, 1).ToUpper();
+    bool laKhach = kh != null;
+}
+<style>
+    .tk-card {
+        border: 0;
+        border-radius: 20px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.07);
+    }
+
+    .tk-avatar {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e0527f, #f59ab5);
+        color: #fff;
+        font-size: 2.2rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .tk-stat {
+        background: #fff7fa;
+        border-radius: 14px;
+        padding: .8rem;
+        text-align: center;
+    }
+
+        .tk-stat b {
+            display: block;
+            font-size: 1.3rem;
+            color: #e0527f;
+        }
+
+    .tk-input {
+        border-radius: 12px;
+    }
+
+        .tk-input:focus {
+            border-color: #e0527f;
+            box-shadow: 0 0 0 .2rem rgba(224,82,127,.15);
+        }
+</style>
+
+<div class="container my-5" style="max-width: 1000px;">
+    <h2 class="fw-bold mb-4">Thông tin tài khoản</h2>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["ThongBao"]</div>
+    }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger rounded-3">@TempData["Loi"]</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card tk-card p-4 text-center">
+                <div class="tk-avatar">@chuCai</div>
+                <h5 class="fw-bold mb-0">@ten</h5>
+                <div class="text-muted small mb-2">@Model.Email</div>
+                <span class="badge bg-danger-subtle text-danger rounded-pill px-3 mx-auto">@(laKhach ? "Khách hàng" : Model.VaiTro?.TenVaiTro)</span>
+
+                @if (laKhach)
+                {
+                    <div class="row g-2 mt-3">
+                        <div class="col-6"><div class="tk-stat"><b>@(ViewBag.SoDonHang ?? 0)</b><small class="text-muted">Đơn hàng</small></div></div>
+                        <div class="col-6"><div class="tk-stat"><b>@kh!.DiemTichLuy</b><small class="text-muted">Điểm tích lũy</small></div></div>
+                    </div>
+                    <div class="small text-muted mt-3">Thành viên từ @kh.NgayDangKy.ToString("dd/MM/yyyy")</div>
+                    <a asp-controller="DonHang" asp-action="Index" class="btn btn-outline-danger rounded-pill w-100 mt-3">
+                        Đơn hàng của tôi@((int)(ViewBag.DonDangXuLy ?? 0) > 0 ? $" ({ViewBag.DonDangXuLy} đang xử lý)" : "")
+                    </a>
+                }
+                else
+                {
+                    <div class="small text-muted mt-3">Tài khoản nhân viên</div>
+                }
+                <form asp-controller="DangNhap" asp-action="DangXuat" method="post" class="mt-2">
+                    <button type="submit" class="btn btn-link text-danger text-decoration-none">Đăng xuất</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card tk-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Thông tin cá nhân</h5>
+                @if (laKhach)
+                {
+                    <form asp-controller="TaiKhoan" asp-action="CapNhat" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Họ và tên</label>
+                                <input type="text" name="hoTen" value="@kh!.HoTen" maxlength="150" class="form-control tk-input" required />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Số điện thoại</label>
+                                <input type="tel" name="soDienThoai" value="@kh.SoDienThoai" maxlength="20" class="form-control tk-input" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Email</label>
+                                <input type="text" value="@Model.Email" class="form-control tk-input" disabled />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Ngày sinh</label>
+                                <input type="date" name="ngaySinh" value="@(kh.NgaySinh?.ToString("yyyy-MM-dd"))" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control tk-input" />
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-semibold">Địa chỉ giao hàng mặc định</label>
+                                <textarea name="diaChi" rows="2" maxlength="300" class="form-control tk-input">@kh.DiaChi</textarea>
+                            </div>
+                        </div>
+                        <div class="small text-muted mb-3">Tên đăng nhập: <b>@Model.TenDangNhap</b></div>
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Lưu thay đổi</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><div class="text-muted small">Họ tên</div><div class="fw-semibold">@nv?.HoTen</div></div>
+                        <div class="col-md-6 mb-3"><div class="text-muted small">Chức vụ</div><div class="fw-semibold">@nv?.ChucVu</div></div>
+                        <div class="col-md-6 mb-3"><div class="text-muted small">Email</div><div class="fw-semibold">@Model.Email</div></div>
+                        <div class="col-md-6 mb-3"><div class="text-muted small">Số điện thoại</div><div class="fw-semibold">@nv?.SoDienThoai</div></div>
+                        <div class="col-md-6"><div class="text-muted small">Vai trò</div><div class="fw-semibold">@Model.VaiTro?.TenVaiTro</div></div>
+                    </div>
+                }
+            </div>
+
+            <div class="card tk-card p-4">
+                <h5 class="fw-bold mb-3">Đổi mật khẩu</h5>
+                @if (TempData["ThongBaoMatKhau"] != null)
+                {
+                    <div class="alert alert-success rounded-3">@TempData["ThongBaoMatKhau"]</div>
+                }
+                @if (TempData["LoiMatKhau"] != null)
+                {
+                    <div class="alert alert-danger rounded-3">@TempData["LoiMatKhau"]</div>
+                }
+                <form asp-controller="TaiKhoan" asp-action="DoiMatKhau" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mật khẩu hiện tại</label>
+                        <input type="password" name="matKhauCu" class="form-control tk-input" autocomplete="current-password" required />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Mật khẩu mới</label>
+                            <input type="password" name="matKhauMoi" minlength="8" class="form-control tk-input" placeholder="Ít nhất 8 ký tự" autocomplete="new-password" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Nhập lại mật khẩu mới</label>
+                            <input type="password" name="xacNhanMatKhau" class="form-control tk-input" autocomplete="new-password" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger rounded-pill px-4 fw-bold">Đổi mật khẩu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

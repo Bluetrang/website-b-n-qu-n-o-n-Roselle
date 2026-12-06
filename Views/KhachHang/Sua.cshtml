@@ -1,0 +1,57 @@
+﻿@model QuanLyBanQuanAo.Models.KhachHang
+
+@{
+    ViewData["Title"] = "Sửa khách hàng";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h2>CẬP NHẬT KHÁCH HÀNG</h2>
+
+    <form asp-action="Sua" method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="id"
+               value="@Model.KhachHangId" />
+
+        <div asp-validation-summary="All"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label>Họ tên</label>
+            <input name="hoTen" class="form-control"
+                   value="@Model.HoTen" required />
+        </div>
+
+        <div class="mb-3">
+            <label>Số điện thoại</label>
+            <input name="soDienThoai" class="form-control"
+                   value="@Model.SoDienThoai" />
+        </div>
+
+        <div class="mb-3">
+            <label>Ngày sinh</label>
+            <input type="date" name="ngaySinh"
+                   class="form-control"
+                   value="@(Model.NgaySinh?.ToString("yyyy-MM-dd"))" />
+        </div>
+
+        <div class="mb-3">
+            <label>Địa chỉ</label>
+            <input name="diaChi" class="form-control"
+                   value="@Model.DiaChi" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Lưu thay đổi
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Quay lại
+        </a>
+
+    </form>
+
+</div>

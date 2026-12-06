@@ -1,0 +1,18 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model DonHangViewModel
+@{ViewData["Title"]="Xử lý đơn hàng";var states=RoselleUi.CacTrangThaiDon;}
+@section Actions{<a class="button primary" asp-controller="HoaDon" asp-action="Lap">＋ Tạo đơn hàng</a>}
+<div class="order-counts">@foreach(var state in states.Take(6)){<div class="order-count">@RoselleUi.TrangThai(state)<strong>@Model.SoLuongTheoTrangThai.GetValueOrDefault(state)</strong>
+</div>}</div>
+<div class="state-tabs">
+<a asp-action="Index" class="@(string.IsNullOrEmpty(Model.TrangThai)?"active":"")">Tất cả (@Model.SoLuongTheoTrangThai.Values.Sum())</a>@foreach(var state in states){<a asp-action="Index" asp-route-trangThai="@state" class="@(Model.TrangThai==state?"active":"")">@RoselleUi.TrangThai(state)</a>}</div>
+<div class="card">
+<div class="toolbar">
+<form method="get">
+<input type="hidden" name="trangThai" value="@Model.TrangThai">
+<input name="tuKhoa" value="@Model.TuKhoa" placeholder="Tìm theo mã đơn, khách hàng, số điện thoại…" aria-label="Tìm đơn hàng">
+<button>Tìm kiếm</button>
+</form>
+</div>
+<partial name="_BangDonHang" model="Model.DonHangs"/>
+</div>

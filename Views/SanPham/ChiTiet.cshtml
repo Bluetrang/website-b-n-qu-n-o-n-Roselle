@@ -1,0 +1,393 @@
+﻿@model QuanLyBanQuanAo.Models.SanPham
+@{
+    ViewData["Title"] = Model.TenSanPham;
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+
+    var bienThes = Model.BienTheSanPhams
+        .Where(b => b.TrangThai != false)
+        .OrderBy(b => b.MauSac.TenMau)
+        .ThenBy(b => b.KichCoId)
+        .ToList();
+
+    decimal giaThapNhat = bienThes.Any(b => b.GiaBan.HasValue)
+        ? bienThes.Where(b => b.GiaBan.HasValue).Min(b => b.GiaBan!.Value)
+        : Model.GiaNiemYet;
+    string giaJs = giaThapNhat.ToString("0.##", inv);
+
+    int tongTon = bienThes.Sum(b => b.SoLuongTon);
+    int daBan = ViewBag.DaBan ?? 0;
+    int soDanhGia = ViewBag.SoDanhGia ?? 0;
+    double soSao = ViewBag.SoSaoTrungBinh ?? 0d;
+
+    string anh = string.IsNullOrEmpty(Model.HinhAnhChinh)
+        ? ""
+        : (Model.HinhAnhChinh.StartsWith("/") ? Model.HinhAnhChinh : "~/images/" + Model.HinhAnhChinh);
+
+    var duLieu = bienThes.Select(b => new
+    {
+        id = b.BienTheId,
+        mau = b.MauSac.TenMau,
+        hex = b.MauSac.MaMauHex,
+        size = b.KichCo.TenKichCo,
+        ton = b.SoLuongTon,
+        anh = b.HinhAnh,
+        gia = b.GiaBan ?? Model.GiaNiemYet
+    });
+    string duLieuJson = System.Text.Json.JsonSerializer.Serialize(duLieu);
+
+    var dkGiao = GiaoHangHelper.DuKien(DateTime.Now);
+    string dkGiaoChuoi = GiaoHangHelper.ChuoiDuKien(DateTime.Now);
+}
+
+<style>
+    .ct-wrap { color: #333; }
+    .ct-crumb { font-size: .85rem; color: #888; margin-bottom: 1rem; }
+    .ct-crumb a { color: #888; text-decoration: none; }
+    .ct-crumb a:hover { color: var(--roselle-pink, #e0527f); }
+
+    .ct-image { background: #fdf2f6; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; }
+    .ct-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .ct-title { font-size: 1.7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.3; margin-bottom: .6rem; }
+    .ct-meta { color: #777; font-size: .95rem; margin-bottom: .6rem; }
+    .ct-star { color: #f5a623; }
+    .ct-price { font-size: 1.9rem; font-weight: 800; color: var(--roselle-pink, #e0527f); margin-bottom: 1.2rem; }
+
+    .ct-ship { background: #f8fbf9; border: 1px solid #d9efe3; border-radius: 10px; padding: .85rem 1rem; margin-bottom: 1.1rem; }
+    .ct-ship-row { display: flex; gap: .75rem; align-items: flex-start; }
+    .ct-ship-title { color: #777; min-width: 92px; padding-top: .05rem; }
+    .ct-ship b { color: #1b1b1b; }
+    .ct-ship .free { color: #1a9a63; font-weight: 600; }
+    .ct-ship small { color: #888; display: block; margin-top: .15rem; }
+    .ct-label { font-weight: 500; margin: 1rem 0 .5rem; }
+    .ct-options { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .ct-opt { min-width: 52px; height: 46px; padding: 0 .9rem; border: 1px solid #ddd; background: #fff; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: .45rem; transition: all .15s ease; }
+    .ct-opt:hover:not(:disabled) { border-color: var(--roselle-pink, #e0527f); }
+    .ct-opt.active { border-color: var(--roselle-pink, #e0527f); background: #fff0f5; color: var(--roselle-pink, #e0527f); font-weight: 600; }
+    .ct-opt:disabled { opacity: .45; text-decoration: line-through; cursor: not-allowed; }
+    .ct-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); display: inline-block; }
+
+    .ct-sizeguide { display: inline-block; margin-top: .5rem; font-size: .9rem; color: var(--roselle-pink, #e0527f); text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; }
+    .ct-sizeguide:hover { text-decoration: underline; }
+
+    .ct-qty { display: inline-flex; border: 1px solid #ddd; border-radius: 6px; overflow: hidden; }
+    .ct-qty button { width: 46px; height: 42px; border: 0; background: #fff; font-size: 1.2rem; cursor: pointer; }
+    .ct-qty button:hover { background: #fff0f5; }
+    .ct-qty input { width: 64px; height: 42px; border: 0; border-left: 1px solid #ddd; border-right: 1px solid #ddd; text-align: center; font-size: 1rem; -moz-appearance: textfield; }
+    .ct-qty input::-webkit-outer-spin-button, .ct-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .ct-stock { margin-left: .9rem; font-size: .9rem; color: #777; }
+
+    .ct-actions { display: flex; gap: 1rem; margin-top: 1.4rem; }
+    .ct-btn { flex: 1; height: 54px; border-radius: 8px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; transition: all .15s ease; }
+    .ct-btn-outline { background: #fff; border: 1px solid var(--roselle-pink, #e0527f); color: var(--roselle-pink, #e0527f); }
+    .ct-btn-outline:hover:not(:disabled) { background: #fff0f5; }
+    .ct-btn-outline:disabled { opacity: .5; cursor: not-allowed; }
+    .ct-btn-main { background: var(--roselle-pink, #e0527f); border: 1px solid var(--roselle-pink, #e0527f); color: #fff; }
+    .ct-btn-main:hover:not(:disabled) { background: var(--roselle-pink-hover, #c93b67); }
+    .ct-btn-main:disabled { background: #f8c8d8; border-color: #f8c8d8; cursor: not-allowed; }
+    .ct-error { color: #dc3545; font-size: .9rem; min-height: 1.3rem; margin-top: .6rem; }
+
+    .ct-perks { list-style: none; padding: 1.2rem 0 0; margin: 1.4rem 0 0; border-top: 1px solid #eee; font-size: .92rem; color: #555; }
+    .ct-perks li { padding-left: 1.1rem; position: relative; margin-bottom: .55rem; }
+    .ct-perks li::before { content: ""; position: absolute; left: 0; top: .5em; width: 6px; height: 6px; border-radius: 50%; background: var(--roselle-pink, #e0527f); }
+    .ct-more { display: block; text-align: center; padding: .85rem; border: 1px solid #ddd; border-radius: 6px; color: #333; text-decoration: none; font-weight: 500; margin-top: 1rem; }
+    .ct-more:hover { border-color: var(--roselle-pink, #e0527f); color: var(--roselle-pink, #e0527f); }
+    .ct-desc { white-space: pre-line; color: #555; line-height: 1.7; }
+
+    @@media (max-width: 575.98px) {
+        .ct-title { font-size: 1.3rem; }
+        .ct-actions { flex-direction: column; gap: .6rem; }
+    }
+</style>
+
+<div class="container my-4 ct-wrap">
+
+    <nav class="ct-crumb">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a> &rsaquo;
+        <a asp-controller="SanPham" asp-action="Index">Sản phẩm</a>
+        @if (Model.DanhMuc != null)
+        {
+            <text> &rsaquo; </text><a asp-controller="SanPham" asp-action="Index" asp-route-danhMucId="@Model.DanhMucId">@Model.DanhMuc.TenDanhMuc</a>
+        }
+    </nav>
+
+    @if (TempData["ThongBaoGioHang"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            @TempData["ThongBaoGioHang"]
+            <a asp-controller="GioHang" asp-action="Index" class="fw-bold text-success ms-2 text-decoration-underline">Xem giỏ hàng ngay</a>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+    @if (TempData["LoiGioHang"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+            @TempData["LoiGioHang"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    <div class="row g-4 g-lg-5">
+
+        <div class="col-lg-6">
+            <div class="ct-image">
+                @if (anh != "")
+                {
+                    <img id="anhChinh" src="@Url.Content(anh)" alt="@Model.TenSanPham"
+                         onerror="this.onerror=null; this.src='/images/placeholder.jpg';" />
+                }
+                else
+                {
+                    <span class="text-muted">Đang cập nhật ảnh</span>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+
+            <h1 class="ct-title">@Model.TenSanPham</h1>
+
+            <div class="ct-meta">
+                <span class="ct-star">&#9733;</span>
+                <strong>@soSao.ToString("0.#", inv)</strong>
+                (@soDanhGia đánh giá) &nbsp;|&nbsp; Đã bán @daBan
+            </div>
+
+            <div class="ct-price"><span id="giaHienTai">@giaThapNhat.ToString("N0", inv)</span>₫</div>
+
+            <div class="ct-ship">
+                <div class="ct-ship-row">
+                    <div class="ct-ship-title">Vận chuyển</div>
+                    <div>
+                        <div>🚚 Dự kiến nhận hàng: <b>@dkGiaoChuoi</b></div>
+                        <div class="free">Phí ship 0₫ - Miễn phí vận chuyển</div>
+                        <small>Đặt trước @(GiaoHangHelper.GioChot):00, shop bàn giao cho đơn vị vận chuyển trong ngày. Thời gian giao từ 2-4 ngày làm việc, có thể thay đổi theo khu vực.</small>
+                    </div>
+                </div>
+            </div>
+
+            <form asp-controller="GioHang" asp-action="ThemVaoGio" method="post" id="formGio">
+                <input type="hidden" name="bienTheId" id="bienTheId" value="" />
+
+                <div id="khuMau" style="display:none;">
+                    <div class="ct-label">Màu sắc</div>
+                    <div class="ct-options" id="dsMau"></div>
+                </div>
+
+                <div class="ct-label">Kích cỡ</div>
+                <div class="ct-options" id="dsSize"></div>
+                @if (bienThes.Count == 0)
+                {
+                    <div class="text-muted">Sản phẩm chưa có phân loại kích cỡ.</div>
+                }
+                <button type="button" class="ct-sizeguide" data-bs-toggle="modal" data-bs-target="#modalSize">Hướng dẫn lựa size</button>
+
+                <div class="ct-label">Số lượng</div>
+                <div class="d-flex align-items-center">
+                    <div class="ct-qty">
+                        <button type="button" id="btnGiam" aria-label="Giảm">&minus;</button>
+                        <input type="number" name="soLuong" id="soLuong" value="1" min="1" max="99" />
+                        <button type="button" id="btnTang" aria-label="Tăng">+</button>
+                    </div>
+                    <span class="ct-stock" id="tonKho"></span>
+                </div>
+
+                <div class="ct-actions">
+                    <button type="submit" name="muaNgay" value="false" class="ct-btn ct-btn-outline" id="btnThem" @(tongTon <= 0 ? "disabled" : "")>
+                        @(tongTon <= 0 ? "Hết hàng" : "Thêm vào giỏ hàng")
+                    </button>
+                    <button type="submit" name="muaNgay" value="true" class="ct-btn ct-btn-main" id="btnMua" @(tongTon <= 0 ? "disabled" : "")>
+                        @(tongTon <= 0 ? "Hết hàng" : "Mua ngay")
+                    </button>
+                </div>
+                <div class="ct-error" id="loiChon" role="alert"></div>
+                <button type="button" class="ct-sizeguide" id="btnLink">Link giới thiệu</button>
+            </form>
+
+            <ul class="ct-perks">
+                <li>Miễn phí vận chuyển cho mọi đơn hàng</li>
+                <li>Hỗ trợ đổi trả theo chính sách của cửa hàng</li>
+            </ul>
+
+            <a class="ct-more" asp-controller="SanPham" asp-action="Index" asp-route-danhMucId="@Model.DanhMucId">
+                Xem thêm sản phẩm cùng danh mục
+            </a>
+
+            @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+            {
+                <div class="ct-label mt-4">Mô tả sản phẩm</div>
+                <div class="ct-desc">@Model.MoTa</div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalSize" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Hướng dẫn lựa size</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered text-center align-middle mb-2">
+                    <thead class="table-light"><tr><th>Size</th><th>Cân nặng</th></tr></thead>
+                    <tbody>
+                        <tr><td class="fw-semibold">S</td><td>40 - 50 kg</td></tr>
+                        <tr><td class="fw-semibold">M</td><td>50 - 60 kg</td></tr>
+                        <tr><td class="fw-semibold">L</td><td>60 - 70 kg</td></tr>
+                    </tbody>
+                </table>
+                @if (!string.IsNullOrWhiteSpace(Model.HuongDanSize))
+                {
+                    <div class="small text-muted ct-desc">@Model.HuongDanSize</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var V = @Html.Raw(duLieuJson);
+    var giaMacDinh = @giaJs;
+    var thuMucAnh = '@Url.Content("~/images/")';
+    var state = { mau: null, bt: null };
+
+    function $(id) { return document.getElementById(id); }
+    function fmt(n) { return Number(n).toLocaleString('en-US'); }
+
+    var mauList = [];
+    var seen = {};
+    V.forEach(function (v) {
+        if (!seen[v.mau]) { seen[v.mau] = true; mauList.push({ ten: v.mau, hex: v.hex }); }
+    });
+
+    function coHang(v) { return v.ton > 0; }
+
+    function taoNut(text, active, disabled, onClick, hex) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ct-opt' + (active ? ' active' : '');
+        b.disabled = !!disabled;
+        if (hex && /^#?[0-9a-fA-F]{3,8}$/.test(hex)) {
+            var d = document.createElement('span');
+            d.className = 'ct-dot';
+            d.style.background = hex.charAt(0) === '#' ? hex : '#' + hex;
+            b.appendChild(d);
+        }
+        b.appendChild(document.createTextNode(text));
+        b.addEventListener('click', onClick);
+        return b;
+    }
+
+    function veMau() {
+        var box = $('dsMau');
+        box.innerHTML = '';
+        mauList.forEach(function (m) {
+            var het = !V.some(function (v) { return v.mau === m.ten && coHang(v); });
+            box.appendChild(taoNut(m.ten, state.mau === m.ten, het, function () { chonMau(m.ten); }, m.hex));
+        });
+        $('khuMau').style.display = mauList.length > 1 ? '' : 'none';
+    }
+
+    function veSize() {
+        var box = $('dsSize');
+        box.innerHTML = '';
+        V.filter(function (v) { return v.mau === state.mau; }).forEach(function (v) {
+            box.appendChild(taoNut(v.size, state.bt && state.bt.id === v.id, !coHang(v), function () { chonSize(v); }));
+        });
+    }
+
+    function doiAnh(ten) {
+        var img = $('anhChinh');
+        if (!img) return;
+        if (!img.dataset.goc) img.dataset.goc = img.getAttribute('src');
+        var co = V.filter(function (v) { return v.mau === ten && v.anh; })[0];
+        img.onerror = function () { img.onerror = null; img.src = img.dataset.goc; };
+        img.src = co ? thuMucAnh + encodeURIComponent(co.anh) : img.dataset.goc;
+    }
+
+    function chonMau(ten) {
+        state.mau = ten;
+        doiAnh(ten);
+        state.bt = null;
+        var ds = V.filter(function (v) { return v.mau === ten; });
+        if (ds.length === 1 && coHang(ds[0])) { state.bt = ds[0]; }
+        veMau(); veSize(); capNhat();
+    }
+
+    function chonSize(v) {
+        state.bt = v;
+        $('loiChon').textContent = '';
+        veSize(); capNhat();
+    }
+
+    function kep() {
+        var inp = $('soLuong');
+        var max = state.bt ? Math.max(1, state.bt.ton) : 99;
+        var n = parseInt(inp.value, 10);
+        if (isNaN(n) || n < 1) n = 1;
+        if (n > max) n = max;
+        inp.value = n;
+        inp.max = max;
+    }
+
+    function capNhat() {
+        $('giaHienTai').textContent = fmt(state.bt ? state.bt.gia : giaMacDinh);
+        $('bienTheId').value = state.bt ? state.bt.id : '';
+        var ton = $('tonKho');
+        var btn = $('btnThem');
+        if (V.length === 0) {
+            ton.textContent = '';
+        } else if (state.bt) {
+            ton.textContent = state.bt.ton > 0 ? 'Còn ' + state.bt.ton + ' sản phẩm' : 'Hết hàng';
+        } else {
+            ton.textContent = '';
+        }
+        var tatCa = V.length === 0 || !V.some(coHang);
+        var hetBt = state.bt && !coHang(state.bt);
+        btn.disabled = tatCa || hetBt;
+        btn.textContent = btn.disabled ? 'Hết hàng' : 'Thêm vào giỏ hàng';
+        var btnMua = $('btnMua');
+        btnMua.disabled = btn.disabled;
+        btnMua.textContent = btn.disabled ? 'Hết hàng' : 'Mua ngay';
+        kep();
+    }
+
+    $('btnGiam').addEventListener('click', function () { $('soLuong').value = (parseInt($('soLuong').value, 10) || 1) - 1; kep(); });
+    $('btnTang').addEventListener('click', function () { $('soLuong').value = (parseInt($('soLuong').value, 10) || 1) + 1; kep(); });
+    $('soLuong').addEventListener('change', kep);
+
+    $('formGio').addEventListener('submit', function (e) {
+        if (!state.bt) {
+            e.preventDefault();
+            $('loiChon').textContent = 'Vui lòng chọn size' + (mauList.length > 1 ? ' và màu sắc' : '') + ' trước khi tiếp tục.';
+        }
+    });
+
+    $('btnLink').addEventListener('click', function () {
+        var url = window.location.href;
+        var btn = $('btnLink');
+        function xong() {
+            var cu = btn.textContent;
+            btn.textContent = 'Đã sao chép liên kết';
+            setTimeout(function () { btn.textContent = cu; }, 1800);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(url).then(xong, function () { window.prompt('Sao chép liên kết:', url); });
+        } else {
+            window.prompt('Sao chép liên kết:', url);
+        }
+    });
+
+    if (mauList.length > 0) {
+        var dau = mauList.filter(function (m) { return V.some(function (v) { return v.mau === m.ten && coHang(v); }); })[0] || mauList[0];
+        chonMau(dau.ten);
+    } else {
+        capNhat();
+    }
+})();
+</script>

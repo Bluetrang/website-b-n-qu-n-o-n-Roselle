@@ -1,0 +1,67 @@
+﻿@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cổng nhân viên · Roselle</title>
+<link rel="stylesheet" href="~/roselle/design.css" asp-append-version="true">
+<link rel="stylesheet" href="~/roselle/mvc.css" asp-append-version="true"><link rel="stylesheet" href="~/roselle/chu-to.css" asp-append-version="true">
+</head>
+<body>
+<div class="auth-layout">
+<div class="login-top">
+<div>
+<div class="brand">ROSELLE</div>
+<span class="internal-tag">✦ Cổng nhân viên</span>
+</div>
+<a asp-controller="CongVao" asp-action="Index">← Chọn cổng đăng nhập khác</a>
+</div>
+<div class="login-content">
+<div class="auth-story">
+<span class="eyebrow">❀ KHÔNG GIAN LÀM VIỆC CỦA CHÚNG MÌNH</span>
+<h1>Một đội ngũ tận tâm. 🌷<br>Từng đơn hàng chỉn chu.</h1>
+<div class="team-photo">
+<img src="~/roselle/assets/ST001.jpg" alt="Thời trang nữ Roselle">
+<img src="~/roselle/assets/TP001.jpg" alt="Bộ sưu tập thời trang nữ">
+</div>
+<div class="role-tiles">
+<div class="role-tile"><span>♧</span><b>Bán hàng</b><small>Chăm chút từng đơn 💗</small></div>
+<div class="role-tile"><span style="background:#e8f6e9;color:#60a36a">▦</span><b>Kho hàng</b><small>Chuẩn bị thật đủ 📦</small></div>
+</div>
+<div class="story-note">🌷 Không gian làm việc riêng của đội ngũ ROSELLE. Cùng nhau chăm chút trải nghiệm mua sắm mỗi ngày.</div>
+</div>
+<div class="auth-panel">
+<div class="auth-form">
+<div class="eyebrow">✦ CỔNG NHÂN VIÊN</div>
+<h1>Chào đội mình trở lại! 🌸</h1>
+<p>Đăng nhập bằng tài khoản nhân viên để bắt đầu ca làm việc nhé.</p>
+@if(TempData["ThongBao"] is string thongBao){<div class="notice success" role="status">✓ @thongBao</div>}
+@if(ViewBag.Loi is string loi){<div class="notice error" role="alert">@loi</div>}
+<form asp-controller="DangNhap" asp-action="NhanVien" method="post">
+<input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl">
+<label for="tenDangNhap">Tài khoản nhân viên</label>
+<input id="tenDangNhap" name="tenDangNhap" value="@ViewBag.TenDangNhap" autocomplete="username" placeholder="Số điện thoại hoặc email" required>
+<label for="matKhau">Mật khẩu</label>
+<div class="password-field">
+<input id="matKhau" name="matKhau" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+<button type="button" data-toggle-password="matKhau" aria-label="Hiện mật khẩu">Hiện</button>
+</div>
+<label class="remember">
+<input type="checkbox" name="ghiNho" value="true"> Ghi nhớ đăng nhập 7 ngày</label>
+<button type="submit" class="primary">→ &nbsp; Đăng nhập nhân viên ✦</button>
+</form>
+<p class="login-help">Chưa có tài khoản? <a asp-controller="DangKyNhanVien" asp-action="Index"><b>Đăng ký nhân viên</b></a><br>Tài khoản mới cần chủ shop duyệt trước khi đăng nhập 🌸</p>
+</div>
+</div>
+</div>
+<div class="login-footer">
+<span>🌸 © 2026 ROSELLE · Cùng một gu, cùng một đội ngũ.</span>
+<span>Cổng nhân viên &nbsp; · &nbsp; Tiếng Việt</span>
+</div>
+</div>
+<script src="~/roselle/mvc.js" asp-append-version="true"></script>
+</body>
+</html>

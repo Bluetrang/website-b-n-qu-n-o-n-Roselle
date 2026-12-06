@@ -1,0 +1,106 @@
+﻿@model QuanLyBanQuanAo.Models.DonHang
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+    var cfg = ViewBag.CauHinh as QuanLyBanQuanAo.Models.CauHinhThanhToan ?? new QuanLyBanQuanAo.Models.CauHinhThanhToan();
+    bool laMomo = Model.PhuongThucThanhToan == "MOMO";
+    bool daBao = Model.TrangThaiThanhToan == "ChoXacNhan";
+}
+<style>
+    .tt-card { border: 0; border-radius: 20px; box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+    .tt-qr { width: 100%; max-width: 320px; border-radius: 14px; border: 1px solid #eee; background: #fff; }
+    .tt-row { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px dashed #eee; }
+    .tt-row:last-child { border-bottom: 0; }
+    .tt-row span:first-child { color: #777; }
+    .tt-copy { border: 1px solid #e0527f; color: #e0527f; background: #fff; border-radius: 999px; font-size: .78rem; padding: .1rem .7rem; margin-left: .5rem; }
+    .tt-copy:hover { background: #e0527f; color: #fff; }
+</style>
+
+<div class="container my-5" style="max-width: 980px;">
+    <div class="text-center mb-4">
+        <div class="display-6">🌸</div>
+        <h2 class="fw-bold mb-1">Đặt hàng thành công!</h2>
+        <p class="text-muted mb-0">Mã đơn hàng <strong class="text-danger">@Model.MaDonHang</strong>. Vui lòng hoàn tất thanh toán bên dưới để shop xử lý đơn.</p>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["ThongBao"]</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card tt-card p-4 text-center h-100">
+                @if (laMomo)
+                {
+                    <h5 class="fw-bold mb-3" style="color:#a50064;">Thanh toán bằng ví MoMo</h5>
+                    @if (ViewBag.CoAnhMomo == true)
+                    {
+                        <img class="tt-qr mx-auto" src="@Url.Content("~/images/" + cfg.Momo.AnhQR)" alt="QR MoMo" />
+                        <p class="small text-muted mt-3 mb-0">Mở MoMo, chọn <b>Quét mã</b>, nhập số tiền <b>@Model.TongTien.ToString("N0")đ</b> và ghi nội dung <b>@Model.MaDonHang</b>.</p>
+                    }
+                    else
+                    {
+                        <div class="rounded-4 p-4" style="background:#fde7f1;">
+                            <div class="fw-bold fs-5" style="color:#a50064;">@cfg.Momo.SoDienThoai</div>
+                            <div class="small">@cfg.Momo.TenChuTaiKhoan</div>
+                        </div>
+                        <p class="small text-muted mt-3 mb-0">Mở MoMo, chọn <b>Chuyển tiền</b> đến số điện thoại trên, nhập số tiền <b>@Model.TongTien.ToString("N0")đ</b> và ghi nội dung <b>@Model.MaDonHang</b>.</p>
+                    }
+                }
+                else
+                {
+                    <h5 class="fw-bold mb-3 text-primary">Chuyển khoản ngân hàng (VietQR)</h5>
+                    <img class="tt-qr mx-auto" src="@ViewBag.QrNganHang" alt="QR chuyển khoản" onerror="this.style.display='none'; document.getElementById('qrLoi').style.display='block';" />
+                    <p id="qrLoi" class="small text-danger" style="display:none;">Không tải được mã QR (cần có mạng). Bạn có thể chuyển khoản theo thông tin bên cạnh.</p>
+                    <p class="small text-muted mt-3 mb-0">Mở app ngân hàng, quét mã QR. Số tiền và nội dung đã được điền sẵn.</p>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card tt-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Thông tin chuyển khoản</h5>
+                @if (laMomo)
+                {
+                    <div class="tt-row"><span>Ví nhận</span><strong>MoMo</strong></div>
+                    <div class="tt-row"><span>Số điện thoại</span><strong>@cfg.Momo.SoDienThoai <button type="button" class="tt-copy" data-copy="@cfg.Momo.SoDienThoai">Sao chép</button></strong></div>
+                    <div class="tt-row"><span>Tên người nhận</span><strong>@cfg.Momo.TenChuTaiKhoan</strong></div>
+                }
+                else
+                {
+                    <div class="tt-row"><span>Ngân hàng</span><strong>@cfg.NganHang.TenNganHang</strong></div>
+                    <div class="tt-row"><span>Số tài khoản</span><strong>@cfg.NganHang.SoTaiKhoan <button type="button" class="tt-copy" data-copy="@cfg.NganHang.SoTaiKhoan">Sao chép</button></strong></div>
+                    <div class="tt-row"><span>Chủ tài khoản</span><strong>@cfg.NganHang.TenChuTaiKhoan</strong></div>
+                }
+                <div class="tt-row"><span>Số tiền</span><strong class="text-danger fs-5">@Model.TongTien.ToString("N0")đ <button type="button" class="tt-copy" data-copy="@((long)Model.TongTien)">Sao chép</button></strong></div>
+                <div class="tt-row"><span>Nội dung chuyển khoản</span><strong>@Model.MaDonHang <button type="button" class="tt-copy" data-copy="@Model.MaDonHang">Sao chép</button></strong></div>
+
+                <div class="alert alert-warning small mt-3 mb-3">Vui lòng ghi <b>đúng nội dung chuyển khoản</b> và đúng số tiền để shop đối soát nhanh nhất.</div>
+
+                @if (daBao)
+                {
+                    <div class="alert alert-info mb-0">Bạn đã báo chuyển khoản. Shop đang kiểm tra và sẽ xác nhận đơn hàng sớm nhất.</div>
+                }
+                else
+                {
+                    <form asp-controller="DonHang" asp-action="DaChuyenKhoan" asp-route-id="@Model.DonHangId" method="post" class="mt-auto">
+                        <button type="submit" class="btn btn-danger w-100 py-2 rounded-pill fw-bold">Tôi đã chuyển khoản ✓</button>
+                    </form>
+                }
+                <a asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@Model.DonHangId" class="btn btn-link w-100 mt-2 text-decoration-none">Xem đơn hàng, thanh toán sau</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.tt-copy').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var v = b.getAttribute('data-copy');
+            var done = function () { var t = b.textContent; b.textContent = 'Đã chép'; setTimeout(function () { b.textContent = t; }, 1200); };
+            if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(v).then(done, done); }
+            else { var i = document.createElement('input'); i.value = v; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); } catch (e) { } document.body.removeChild(i); done(); }
+        });
+    });
+</script>

@@ -1,0 +1,226 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model TongQuanViewModel
+@{
+    var admin = User.IsInRole("QuanTri");
+    var warehouse = !admin && User.IsInRole("Kho");
+    ViewData["Title"] = admin ? "Tổng quan cửa hàng 🌷" : warehouse ? "Tổng quan kho hàng 🌷" : "Tổng quan bán hàng 🌷";
+    ViewData["Description"] = "Chào " + User.Identity?.Name + ", đây là hoạt động cửa hàng của bạn hôm nay.";
+    var completed = Model.DonHangs.Where(o => RoselleUi.DaHoanThanh(o.TrangThaiDonHang)).ToList();
+    var low = Model.BienThes.Where(v => v.SoLuongTon <= v.MucCanhBaoTon).OrderBy(v => v.SoLuongTon).ToList();
+    var states = RoselleUi.CacTrangThaiDon;
+    var max = Model.BieuDo.Any() ? Math.Max(1, Model.BieuDo.Max(b => b.TongTien)) : 1;
+}
+@if (admin && ViewBag.ChoDuyet is int choDuyet && choDuyet > 0)
+{
+    <div class="notice error" role="status">Có @choDuyet tài khoản nhân viên đang chờ duyệt. <a class="text-btn" asp-controller="NhanVien" asp-action="Index">Mở trang Nhân viên để duyệt →</a></div>
+}
+<div class="stats">
+    @if (warehouse)
+    {
+        <div class="stat">
+            <span class="symbol">▦</span>
+            <label>Tổng tồn kho</label>
+            <strong>@Model.BienThes.Sum(v => v.SoLuongTon)</strong>
+            <small>Sản phẩm có trong kho</small>
+        </div>
+        <div class="stat">
+            <span class="symbol">♧</span>
+            <label>Mã biến thể</label>
+            <strong>@Model.BienThes.Count</strong>
+            <small>Theo màu và kích cỡ</small>
+        </div>
+        <div class="stat">
+            <span class="symbol">◷</span>
+            <label>Cần bổ sung</label>
+            <strong>@low.Count</strong>
+            <small>Theo mức cảnh báo từng biến thể</small>
+        </div>
+        <div class="stat">
+            <span class="symbol">↙</span>
+            <label>Phiếu nhập</label>
+            <strong>@Model.SoPhieuNhap</strong>
+            <small>Phiếu nhập đã ghi nhận</small>
+        </div>
+    }
+    else
+    {
+
+        <div class="stat">
+            <span class="symbol">₫</span>
+            <label>Doanh thu hoàn thành</label>
+            <strong>@RoselleUi.Tien(completed.Sum(o => o.TongTien))</strong>
+            <small>Tổng các đơn đã hoàn thành</small>
+        </div>
+        <div class="stat">
+            <span class="symbol">▤</span>
+            <label>Đơn hàng</label>
+            <strong>@Model.DonHangs.Count</strong>
+            <small>Tổng số đơn hàng</small>
+        </div>
+        <div class="stat">
+            <span class="symbol">◷</span>
+            <label>Chờ xác nhận</label>
+            <strong>@Model.DonHangs.Count(o => o.TrangThaiDonHang == "ChoXacNhan")</strong>
+            <small>Cần xử lý hôm nay</small>
+        </div>
+        <div class="stat">
+            <span class="symbol">♧</span>
+            <label>Cần bổ sung</label>
+            <strong>@low.Count</strong>
+            <small>Theo mức cảnh báo từng biến thể</small>
+        </div>
+    }
+</div>
+<div class="dashboard-grid">
+    @if (!warehouse)
+    {
+        <div class="card">
+            <div class="card-head">
+                <h2>Nhịp bán hàng</h2>
+                <span class="pill">Báo cáo doanh thu</span>
+            </div>
+            <form method="get" class="sales-controls">
+                <label>
+                    Chế độ xem
+                    <select name="cheDo">
+                        <option value="day" selected="@(Model.CheDo == "day")">Trong ngày</option>
+                        <option value="month" selected="@(Model.CheDo == "month")">Trong tháng</option>
+                        <option value="year" selected="@(Model.CheDo == "year")">Trong năm</option>
+                    </select>
+                </label>
+                <label>
+                    Chọn ngày<input type="date" name="ngay" value="@Model.Ngay.ToString("yyyy-MM-dd")">
+                </label>
+                <button type="submit">Xem báo cáo</button>
+            </form>
+            <div class="chart-total">
+                @RoselleUi.Tien(Model.BieuDo.Sum(b => b.TongTien))<small>@Model.BieuDo.Sum(b => b.SoDon) đơn hoàn thành</small>
+            </div>
+            <p class="subtle">@(Model.CheDo == "day" ? Model.Ngay.ToString("dd/MM/yyyy") : Model.CheDo == "month" ? Model.Ngay.ToString("MM/yyyy") : Model.Ngay.ToString("yyyy"))</p>
+            <div class="chart-columns">
+                @foreach (var bar in Model.BieuDo)
+                {
+                    <div class="chart-column" title="@bar.Nhan: @RoselleUi.Tien(bar.TongTien), @bar.SoDon đơn">
+                        <i style="height:@((bar.TongTien / max * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                        </i>
+                        <small>@bar.Nhan</small>
+                    </div>
+                }
+            </div>
+            <p class="subtle">@(Model.BieuDo.Sum(b => b.TongTien) == 0 ? "Không có doanh thu trong khoảng thời gian đã chọn." : "Di chuột lên cột để xem doanh thu và số đơn.")</p>
+        </div>
+        <div class="card status-card">
+            <div class="card-head">
+                <h2>Tình hình đơn hàng</h2>
+                <span class="pill">@Model.DonHangs.Count đơn</span>
+            </div>@foreach(var state in states){var count=Model.DonHangs.Count(o=>o.TrangThaiDonHang==state||(state=="HoanThanh"&&o.TrangThaiDonHang=="DaGiao"));
+            <div class="status-list">
+                <span>
+                    <i>
+                    </i>@RoselleUi.TrangThai(state)
+                </span>
+                <b>@count</b>
+            </div>
+        }
+        <div class="customer-box">🌷 Mỗi đơn hàng chỉn chu, một trải nghiệm trọn vẹn.</div>
+    </div>
+}
+else
+{
+
+    <div class="card">
+        <h2>Tồn kho theo biến thể</h2>
+        <p>@Model.BienThes.Count biến thể · @Model.BienThes.Sum(v => v.SoLuongTon) sản phẩm trong kho.</p>
+        <a class="button primary" asp-controller="TonKho" asp-action="Index">Xem tồn kho →</a>
+    </div>
+    <div class="card">
+        <h2>Nhập kho & kiểm kê</h2>
+        <p>@Model.SoPhieuNhap phiếu nhập · @Model.SoPhieuKiemKe phiếu kiểm kê.</p>
+        <a class="button" asp-controller="NhapHang" asp-action="Index">Xem phiếu nhập →</a>
+    </div>
+}
+</div>
+<div class="dashboard-bottom">
+    <div class="card">
+        @if (!warehouse)
+        {
+            <div class="card-head">
+                <h2>Những thiết kế được yêu nhất 💖</h2>
+                <a class="text-btn" asp-controller="SanPham" asp-action="Index">Tất cả sản phẩm →</a>
+            </div>
+            <p class="subtle">Xếp theo số lượng bán · Đơn hàng hoàn thành</p>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>SẢN PHẨM</th>
+                            <th>ĐÃ BÁN</th>
+                            <th>DOANH THU</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in completed.SelectMany(o => o.ChiTietDonHangs).GroupBy(l => l.BienTheId).OrderByDescending(g => g.Sum(l => l.SoLuong)).Take(5))
+                        {
+                            var first = item.First();
+                            <tr>
+                                <td>
+                                    @first.TenSanPhamLucMua<small>@first.SkulucMua</small>
+                                </td>
+                                <td>@item.Sum(l => l.SoLuong)</td>
+                                <td>@RoselleUi.Tien(item.Sum(l => l.SoLuong * l.DonGiaLucMua))</td>
+                            </tr>
+                        }
+                        @if (!completed.Any())
+                        {
+                            <tr>
+                                <td colspan="3" class="empty">Chưa có đơn hàng hoàn thành.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+
+            <h2>Công việc kho hàng</h2>
+            <p>Kiểm tra các biến thể dưới mức cảnh báo để chủ động nhập hàng.</p>
+            <div class="actions">
+                <a class="button" asp-controller="KiemKe" asp-action="Tao">Tạo phiếu kiểm kê</a>
+                <a class="button primary" asp-controller="NhapHang" asp-action="Tao">Nhập hàng</a>
+            </div>
+        }
+    </div>
+    <div class="card stock-card">
+        <div class="card-head">
+            <h2>Cần bổ sung hàng</h2>
+            <span class="pill warn">@low.Count biến thể</span>
+        </div>@foreach(var v in low.Take(8)){
+        <div class="stock-alert">
+            <div class="thumb">
+                <img class="product-photo" src="@RoselleUi.Anh(v.HinhAnh, v.SanPham.HinhAnhChinh)" data-fallback alt="@v.SanPham.TenSanPham">
+            </div>
+            <div style="flex:1">
+                <strong>@v.SanPham.TenSanPham</strong>
+                <small>@v.Sku · @v.MauSac.TenMau / @v.KichCo.TenKichCo</small>
+            </div>
+            <span class="pill @(v.SoLuongTon == 0 ? "red" : "warn")">@(v.SoLuongTon == 0 ? "Hết hàng" : "Còn " + v.SoLuongTon)</span>
+        </div>
+    }
+    @if (!low.Any())
+    {
+        <p class="empty">Tồn kho đang đủ.</p>
+    }
+    <a class="text-btn" asp-controller="@(warehouse ? "TonKho" : "SanPham")" asp-action="Index">Xem tất cả sản phẩm →</a>
+</div>
+</div>
+@if (!warehouse)
+{
+    <div class="card">
+        <div class="card-head">
+            <h2>Đơn hàng gần đây</h2>
+            <a class="text-btn" asp-controller="QuanLyDonHang" asp-action="Index">Xem tất cả →</a>
+        </div>
+        <partial name="_BangDonHang" model="Model.DonHangs.Take(5)" />
+    </div>
+}

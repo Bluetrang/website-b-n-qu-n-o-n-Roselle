@@ -1,0 +1,74 @@
+﻿@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chọn cổng đăng nhập · Roselle</title>
+<style>
+:root{--pink:#e0527f;--pink-d:#c93b67;--ink:#3d2a33;--muted:#8a6c7a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ffe9f1 0%,#fff6f9 45%,#fff 100%);display:flex;flex-direction:column}
+header{padding:26px 6vw 0;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:28px;font-weight:800;letter-spacing:.06em;color:var(--pink)}
+.guest{color:var(--pink-d);text-decoration:none;font-weight:600;font-size:14px}
+.guest:hover{text-decoration:underline}
+main{flex:1;padding:34px 6vw 40px;max-width:1100px;width:100%;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);margin:12px 0 8px;text-align:center}
+.lead{text-align:center;color:var(--muted);margin:0 0 36px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:#fff;border-radius:22px;padding:30px 24px 26px;box-shadow:0 10px 30px rgba(224,82,127,.13);display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .15s,box-shadow .15s;border-top:6px solid var(--accent)}
+.card:hover{transform:translateY(-5px);box-shadow:0 16px 36px rgba(224,82,127,.2)}
+.icon{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:var(--soft);margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:22px}
+.card p{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.55;flex:1}
+.btn{display:inline-block;width:100%;padding:13px 16px;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;background:var(--accent)}
+.btn:hover{filter:brightness(.93)}
+.sub{margin-top:12px;font-size:13px}
+.sub a{color:var(--pink-d);font-weight:600;text-decoration:none}
+.sub a:hover{text-decoration:underline}
+.sub span{color:#b5a0aa}
+.c1{--accent:#e0527f;--soft:#ffe4ee}
+.c2{--accent:#4f9a63;--soft:#e4f4e8}
+.c3{--accent:#c98a1d;--soft:#fff1d6}
+footer{text-align:center;color:#a98c9a;font-size:13px;padding:0 6vw 24px}
+@@media (max-width:860px){.grid{grid-template-columns:1fr}.card{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">ROSELLE &#10048;</div>
+<a class="guest" asp-controller="Home" asp-action="Index">Xem cửa hàng không cần đăng nhập &rarr;</a>
+</header>
+<main>
+<h1>Chào mừng đến với ROSELLE 🌸</h1>
+<p class="lead">Chọn cổng đăng nhập phù hợp với vai trò của bạn.</p>
+<div class="grid">
+<section class="card c1">
+<div class="icon">🛍️</div>
+<h2>Khách hàng</h2>
+<p>Mua sắm thời trang nữ, thêm vào giỏ hàng, thanh toán và theo dõi đơn hàng của bạn.</p>
+<a class="btn" asp-controller="DangNhap" asp-action="Index">Đăng nhập khách hàng</a>
+<div class="sub"><span>Chưa có tài khoản?</span> <a asp-controller="DangKy" asp-action="Index">Đăng ký ngay</a></div>
+</section>
+<section class="card c2">
+<div class="icon">🧵</div>
+<h2>Nhân viên</h2>
+<p>Dành cho nhân viên bán hàng và nhân viên kho: xử lý đơn, lập hóa đơn, giao hàng, tồn kho.</p>
+<a class="btn" asp-controller="DangNhap" asp-action="NhanVien">Đăng nhập nhân viên</a>
+<div class="sub"><span>Nhân viên mới?</span> <a asp-controller="DangKyNhanVien" asp-action="Index">Đăng ký tài khoản</a></div>
+</section>
+<section class="card c3">
+<div class="icon">👑</div>
+<h2>Chủ shop</h2>
+<p>Toàn quyền quản lý cửa hàng: doanh thu, đơn hàng, kho hàng, duyệt và phân quyền nhân viên.</p>
+<a class="btn" asp-controller="DangNhap" asp-action="ChuShop">Đăng nhập chủ shop</a>
+<div class="sub"><span>Tài khoản do hệ thống cấp</span></div>
+</section>
+</div>
+</main>
+<footer>&#127800; &copy; 2026 ROSELLE &middot; Vẻ đẹp nữ tính, tôn vinh phong cách của riêng bạn</footer>
+</body>
+</html>

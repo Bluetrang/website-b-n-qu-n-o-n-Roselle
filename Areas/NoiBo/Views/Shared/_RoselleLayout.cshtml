@@ -1,0 +1,30 @@
+﻿@{
+    var current=ViewContext.RouteData.Values["controller"]?.ToString();
+    var admin=User.IsInRole("QuanTri");
+    var warehouse=!admin&&User.IsInRole("Kho");
+    var links=admin
+        ? new[]{("TongQuan","◫","Tổng quan"),("SanPham","♧","Danh sách sản phẩm"),("QuanLyDonHang","▤","Đơn hàng"),("HoaDon","＋","Hóa đơn"),("GiaoHang","♧","Giao hàng"),("TonKho","▦","Tồn kho"),("NhapHang","↙","Nhập hàng"),("NhaCungCap","♧","Nhà cung cấp"),("KiemKe","☷","Kiểm kê hàng hóa"),("NhanVien","☺","Nhân viên")}
+        : warehouse
+        ? new[]{("TongQuan","◫","Tổng quan"),("TonKho","▦","Tồn kho"),("NhapHang","↙","Nhập hàng"),("NhaCungCap","♧","Nhà cung cấp"),("KiemKe","☷","Kiểm kê hàng hóa")}
+        : new[]{("TongQuan","◫","Tổng quan"),("SanPham","♧","Danh sách sản phẩm"),("QuanLyDonHang","▤","Đơn hàng"),("HoaDon","＋","Hóa đơn"),("GiaoHang","♧","Giao hàng")};
+    int choDuyet=ViewBag.ChoDuyet is int cd?cd:0;
+    var name=User.Identity?.Name??"Nhân viên";
+    var initials=string.Concat(name.Split(' ',StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(s=>s[0]));
+}
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@ViewData["Title"] · Roselle</title><link rel="stylesheet" href="~/roselle/design.css" asp-append-version="true"><link rel="stylesheet" href="~/roselle/mvc.css" asp-append-version="true"><link rel="stylesheet" href="~/roselle/chu-to.css" asp-append-version="true"></head>
+<body>
+<aside><div class="brand">ROSELLE<small>CỔNG NỘI BỘ</small></div><div class="store"><b>♧ &nbsp; ROSELLE Việt Nam &nbsp;⌄</b><span>Cửa hàng trực tuyến</span></div><div class="nav-label">KHÔNG GIAN LÀM VIỆC</div><nav>
+@foreach(var (controller,icon,text) in links){<a asp-controller="@controller" asp-action="Index" class="nav-link @(current==controller?"active":"")"><span>@icon</span>@text@if(controller=="NhanVien"&&choDuyet>0){<b class="pill warn" style="margin-left:auto">@choDuyet</b>}</a>}
+@if(admin||User.IsInRole("BanHang")){<a asp-area="" asp-controller="KhachHang" asp-action="Index" class="nav-link"><span>☺</span>Khách hàng</a>}
+@if(admin||User.IsInRole("BanHang")||warehouse){<a asp-area="" asp-controller="QuanLySanPham" asp-action="Index" class="nav-link"><span>✎</span>Thêm / sửa sản phẩm</a>}
+<a asp-area="" asp-controller="Home" asp-action="Index" class="nav-link"><span>⌂</span>Xem cửa hàng</a>
+</nav><div class="sidebar-tip"><span>♧</span><strong>@(admin?"Toàn cảnh cửa hàng 🌸":warehouse?"Chuẩn bị thật đủ 📦":"Chăm chút từng đơn 💗")</strong><p>@(admin?"Theo dõi doanh thu, tồn kho và đội ngũ của cửa hàng.":warehouse?"Theo dõi tồn kho và chủ động kế hoạch nhập hàng.":"Một lời tư vấn tận tâm, một trải nghiệm thật xinh.")</p></div></aside>
+<main><header><span>Không gian làm việc &nbsp; / &nbsp; <b>@ViewData["Title"]</b></span><div class="head-right"><span class="role-badge">@(admin?"Chủ cửa hàng":warehouse?"Nhân viên quản lý kho":"Nhân viên bán hàng")</span><span class="avatar">@initials</span><span><b>@name</b><br><small>ROSELLE · Nội bộ</small></span><form asp-area="" asp-controller="DangNhap" asp-action="DangXuat" method="post"><button class="logout-button">↪ Đăng xuất</button></form></div></header>
+<section><div class="page-heading"><div><div class="eyebrow">ROSELLE / @(admin?"OWNER":warehouse?"INVENTORY":"SALES")</div><h1>@ViewData["Title"]</h1><p>@(ViewData["Description"]??"Quản lý công việc mỗi ngày, đơn giản và liền mạch.")</p></div>@await RenderSectionAsync("Actions",required:false)</div>
+@if(TempData["ThongBao"] is string message){<div class="notice success" role="status">✓ @message</div>}
+@if(TempData["Loi"] is string error){<div class="notice error" role="alert">@error</div>}
+@RenderBody()
+</section><footer><span>ROSELLE • Không gian vận hành thời trang</span><span>Roselle • ASP.NET Core MVC</span></footer></main>
+<script src="~/roselle/mvc.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts",required:false)
+</body></html>

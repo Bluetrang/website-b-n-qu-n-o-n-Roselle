@@ -1,0 +1,32 @@
+﻿@model NhapHangViewModel
+@{ViewData["Title"]="Lập phiếu nhập hàng";}
+<div class="card form-card">
+<form asp-action="Tao" method="post">
+<div asp-validation-summary="All">
+</div>
+<div class="form-field">
+<label asp-for="Supplier">Nhà cung cấp</label>
+<select asp-for="Supplier">
+<option value="">Chọn nhà cung cấp</option>@foreach(var s in Model.NhaCungCaps){<option value="@s.NhaCungCapId">@s.TenNhaCungCap</option>}</select>
+</div>
+<div class="form-field">
+<label asp-for="Product">Sản phẩm / biến thể</label>
+<select asp-for="Product">
+<option value="">Chọn sản phẩm</option>@foreach(var v in Model.BienThes){<option value="@v.BienTheId">@v.Sku — @v.SanPham.TenSanPham (@v.MauSac.TenMau / @v.KichCo.TenKichCo)</option>}</select>
+</div>
+<div class="form-grid">
+<div class="form-field">
+<label asp-for="Qty">Số lượng nhập</label>
+<input asp-for="Qty" min="1" max="10000" step="1">
+</div>
+<div class="form-field">
+<label asp-for="Cost">Đơn giá nhập (₫)</label>
+<input asp-for="Cost" type="number" min="0" max="1000000000" step="0.01">
+</div>
+</div>
+<div class="actions">
+<a class="button" asp-action="Index">Hủy</a>
+<button class="primary">Ghi nhận nhập kho</button>
+</div>
+</form>
+</div>

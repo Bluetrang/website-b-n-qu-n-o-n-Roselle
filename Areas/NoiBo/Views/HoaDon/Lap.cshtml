@@ -1,0 +1,77 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model LapHoaDonViewModel
+@{ViewData["Title"]="Lập hóa đơn";}
+@section Actions{<a class="button" asp-action="Index">Danh sách hóa đơn →</a>}
+<form asp-action="Lap" method="post" id="invoice-form">
+<div asp-validation-summary="All">
+</div>
+<div class="details-grid">
+<div class="card">
+<h2>Chọn sản phẩm và size</h2>
+<p class="subtle">Chọn đúng biến thể màu/size. Giá bán và tồn kho được kiểm tra khi lưu.</p>
+<div class="form-field">
+<input id="product-search" placeholder="Tìm tên, mã sản phẩm…" aria-label="Tìm sản phẩm">
+</div>
+<div class="table-scroll">
+<table class="invoice-lines">
+<thead>
+<tr>
+<th>SẢN PHẨM / SIZE / MÀU</th>
+<th>GIÁ / TỒN</th>
+<th>SỐ LƯỢNG</th>
+</tr>
+</thead>
+<tbody>
+@for(int i=0;i<Model.BienThes.Count;i++){var v=Model.BienThes[i];var qty=Model.Lines.FirstOrDefault(l=>l.Id==v.BienTheId)?.Qty??0;<tr data-product="@v.Sku @v.SanPham.TenSanPham @v.MauSac.TenMau">
+<td>
+<b>@v.SanPham.TenSanPham</b>
+<small>@v.Sku · @v.KichCo.TenKichCo / @v.MauSac.TenMau</small>
+<input type="hidden" name="Lines[@i].Id" value="@v.BienTheId">
+</td>
+<td>@RoselleUi.Tien(v.GiaBan??v.SanPham.GiaNiemYet)<small>Còn @v.SoLuongTon</small>
+</td>
+<td>
+<input type="number" name="Lines[@i].Qty" min="0" max="@v.SoLuongTon" step="1" value="@qty" aria-label="Số lượng @v.Sku" data-price="@((v.GiaBan??v.SanPham.GiaNiemYet).ToString(System.Globalization.CultureInfo.InvariantCulture))">
+</td>
+</tr>}
+@if(!Model.BienThes.Any()){<tr>
+<td colspan="3" class="empty">Chưa có sản phẩm đang bán.</td>
+</tr>}
+</tbody>
+</table>
+</div>
+</div>
+<div class="card form-card">
+<h2>Thông tin đơn hàng</h2>
+<div class="form-field">
+<label asp-for="Customer">Tên người nhận</label>
+<input asp-for="Customer" maxlength="150">
+<span asp-validation-for="Customer">
+</span>
+</div>
+<div class="form-field">
+<label asp-for="Phone">Số điện thoại</label>
+<input asp-for="Phone" type="tel" maxlength="10">
+<span asp-validation-for="Phone">
+</span>
+</div>
+<div class="form-field">
+<label asp-for="Address">Địa chỉ nhận hàng</label>
+<textarea asp-for="Address" maxlength="300">
+</textarea>
+<span asp-validation-for="Address">
+</span>
+</div>
+<p>Phương thức thanh toán: <b>COD</b>
+</p>
+<div class="total-row">
+<b>Tổng dự kiến</b>
+<strong id="invoice-total">0 ₫</strong>
+</div>
+<p class="subtle">Tổng tiền chính thức được tính lại từ giá trong cơ sở dữ liệu.</p>
+<button type="submit" class="primary" disabled="@(!Model.BienThes.Any())">Tạo đơn & hóa đơn →</button>
+</div>
+</div>
+</form>
+@section Scripts{<script src="~/roselle/hoa-don.js" asp-append-version="true">
+</script>}

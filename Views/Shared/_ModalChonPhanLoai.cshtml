@@ -1,0 +1,219 @@
+﻿@* Bảng chọn màu + size hiện ra khi khách bấm nút giỏ hàng trên thẻ sản phẩm (kiểu Shopee). Đặt 1 lần trong layout. *@
+<style>
+    #modalChonPL .modal-content { border-radius: 8px; border: 0; }
+    .qa-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem; }
+    @@media (max-width: 767px) { .qa-grid { grid-template-columns: 1fr; gap: 1rem; } }
+    .qa-name { font-size: 1.35rem; line-height: 1.4; color: #222; margin-bottom: 1.2rem; }
+    .qa-img { width: 100%; max-width: 380px; aspect-ratio: 3 / 4; overflow: hidden; background: #fdf2f6; }
+    .qa-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .qa-row { display: grid; grid-template-columns: 110px 1fr; gap: 1rem; align-items: start; margin-bottom: 1.5rem; }
+    @@media (max-width: 575px) { .qa-row { grid-template-columns: 1fr; gap: .4rem; } }
+    .qa-label { color: #757575; padding-top: .55rem; }
+    .qa-price { font-size: 1.35rem; color: var(--roselle-pink, #e0527f); padding-top: .2rem; }
+    .qa-options { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .qa-opt { min-height: 48px; padding: .3rem .9rem; border: 1px solid #e5e5e5; background: #fff; border-radius: 2px; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; color: #222; transition: all .15s ease; }
+    .qa-opt:hover:not(:disabled) { border-color: var(--roselle-pink, #e0527f); color: var(--roselle-pink, #e0527f); }
+    .qa-opt.active { border-color: var(--roselle-pink, #e0527f); color: var(--roselle-pink, #e0527f); background: #fff7fa; }
+    .qa-opt:disabled { opacity: .45; cursor: not-allowed; background: #fafafa; }
+    .qa-thumb { width: 32px; height: 32px; object-fit: cover; border-radius: 2px; }
+    .qa-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); display: inline-block; }
+    .qa-qty { display: inline-flex; border: 1px solid #e5e5e5; }
+    .qa-qty button { width: 40px; height: 40px; border: 0; background: #fff; font-size: 1.2rem; color: #666; cursor: pointer; }
+    .qa-qty button:hover { background: #fff0f5; }
+    .qa-qty input { width: 60px; height: 40px; border: 0; border-left: 1px solid #e5e5e5; border-right: 1px solid #e5e5e5; text-align: center; -moz-appearance: textfield; }
+    .qa-qty input::-webkit-outer-spin-button, .qa-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .qa-ton { margin-left: 1rem; color: #757575; font-size: .95rem; }
+    .qa-loi { color: #c62828; font-size: .9rem; min-height: 1.3rem; text-align: right; padding: 0 1rem; }
+    .qa-foot { display: flex; justify-content: flex-end; gap: .8rem; padding: 1rem 1.5rem; border-top: 1px solid #eee; }
+    .qa-back { height: 48px; padding: 0 1.6rem; border: 0; background: #f0f0f0; color: #333; border-radius: 2px; }
+    .qa-back:hover { background: #e6e6e6; }
+    .qa-add { height: 48px; padding: 0 1.8rem; border: 0; border-radius: 2px; background: var(--roselle-pink, #e0527f); color: #fff; font-weight: 500; display: inline-flex; align-items: center; gap: .5rem; }
+    .qa-add:hover { background: var(--roselle-pink-hover, #c93b67); }
+</style>
+
+<div class="modal fade" id="modalChonPL" tabindex="-1" aria-hidden="true"
+     data-img-base="@Url.Content("~/images/")" data-ct-url="@Url.Action("ChiTiet", "SanPham")">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <form asp-controller="GioHang" asp-action="ThemVaoGio" method="post" id="qaForm">
+                <input type="hidden" name="bienTheId" id="qaBienTheId" value="" />
+                <div class="modal-body p-4">
+                    <button type="button" class="btn-close float-end" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    <div class="qa-grid">
+                        <div>
+                            <div class="qa-name" id="qaTen"></div>
+                            <div class="qa-img"><img id="qaAnh" alt="" /></div>
+                            <a id="qaXemCT" href="#" class="d-inline-block mt-2 small text-decoration-none" style="color: var(--roselle-pink, #e0527f);">Xem chi tiết sản phẩm</a>
+                        </div>
+                        <div>
+                            <div class="qa-row">
+                                <div class="qa-label">Giá</div>
+                                <div class="qa-price" id="qaGia"></div>
+                            </div>
+                            <div class="qa-row" id="qaKhuMau">
+                                <div class="qa-label">Màu sắc</div>
+                                <div class="qa-options" id="qaDsMau"></div>
+                            </div>
+                            <div class="qa-row">
+                                <div class="qa-label">Size</div>
+                                <div>
+                                    <div class="qa-options" id="qaDsSize"></div>
+                                    <div class="small text-muted mt-2">Gợi ý: S 40–50kg · M 50–60kg · L 60–70kg</div>
+                                </div>
+                            </div>
+                            <div class="qa-row">
+                                <div class="qa-label">Số lượng</div>
+                                <div class="d-flex align-items-center">
+                                    <div class="qa-qty">
+                                        <button type="button" id="qaGiam" aria-label="Giảm">&minus;</button>
+                                        <input type="number" name="soLuong" id="qaSoLuong" value="1" min="1" max="99" />
+                                        <button type="button" id="qaTang" aria-label="Tăng">+</button>
+                                    </div>
+                                    <span class="qa-ton" id="qaTon"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="qa-loi" id="qaLoi" role="alert"></div>
+                <div class="qa-foot">
+                    <button type="button" class="qa-back" data-bs-dismiss="modal">Trở lại</button>
+                    <button type="submit" class="qa-add">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        Thêm vào giỏ hàng
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var modalEl = document.getElementById('modalChonPL');
+    if (!modalEl) return;
+    var base = modalEl.getAttribute('data-img-base') || '/images/';
+    var SP = null, state = { mau: null, bt: null };
+    function $(id) { return document.getElementById(id); }
+    function fmt(n) { return Number(n).toLocaleString('en-US'); }
+    function coHang(v) { return v.ton > 0; }
+    function url(f) { return base + encodeURIComponent(f); }
+
+    function taoNut(text, active, disabled, onClick, hex, thumb) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'qa-opt' + (active ? ' active' : '');
+        b.disabled = !!disabled;
+        if (thumb) {
+            var t = document.createElement('img');
+            t.className = 'qa-thumb';
+            t.alt = '';
+            t.src = url(thumb);
+            t.onerror = function () { t.style.display = 'none'; };
+            b.appendChild(t);
+        } else if (hex && /^#?[0-9a-fA-F]{3,8}$/.test(hex)) {
+            var d = document.createElement('span');
+            d.className = 'qa-dot';
+            d.style.background = hex.charAt(0) === '#' ? hex : '#' + hex;
+            b.appendChild(d);
+        }
+        b.appendChild(document.createTextNode(text));
+        b.addEventListener('click', onClick);
+        return b;
+    }
+
+    function mauList() {
+        var seen = {}, out = [];
+        SP.bt.forEach(function (v) {
+            if (!seen[v.mau]) { seen[v.mau] = true; out.push({ ten: v.mau, hex: v.hex, anh: v.anh || SP.anh }); }
+        });
+        return out;
+    }
+
+    function veAnh() {
+        var img = $('qaAnh');
+        var co = SP.bt.filter(function (v) { return v.mau === state.mau && v.anh; })[0];
+        var f = co ? co.anh : SP.anh;
+        img.onerror = function () { img.onerror = null; if (SP.anh) img.src = url(SP.anh); };
+        if (f) img.src = url(f); else img.removeAttribute('src');
+    }
+
+    function veMau() {
+        var ml = mauList(), box = $('qaDsMau');
+        box.innerHTML = '';
+        ml.forEach(function (m) {
+            var het = !SP.bt.some(function (v) { return v.mau === m.ten && coHang(v); });
+            box.appendChild(taoNut(m.ten, state.mau === m.ten, het, function () { chonMau(m.ten); }, m.hex, m.anh));
+        });
+        $('qaKhuMau').style.display = ml.length > 1 ? '' : 'none';
+    }
+
+    function veSize() {
+        var box = $('qaDsSize');
+        box.innerHTML = '';
+        SP.bt.filter(function (v) { return v.mau === state.mau; }).forEach(function (v) {
+            box.appendChild(taoNut(v.size, state.bt && state.bt.id === v.id, !coHang(v), function () { chonSize(v); }));
+        });
+    }
+
+    function kep() {
+        var inp = $('qaSoLuong');
+        var max = state.bt ? Math.max(1, state.bt.ton) : 99;
+        var n = parseInt(inp.value, 10);
+        if (isNaN(n) || n < 1) n = 1;
+        if (n > max) n = max;
+        inp.value = n;
+        inp.max = max;
+    }
+
+    function capNhat() {
+        var co = SP.bt.filter(coHang);
+        var gs = co.map(function (v) { return v.gia; });
+        var lo = Math.min.apply(null, gs), hi = Math.max.apply(null, gs);
+        $('qaGia').textContent = state.bt ? fmt(state.bt.gia) + '₫' : (lo === hi ? fmt(lo) + '₫' : fmt(lo) + '₫ - ' + fmt(hi) + '₫');
+        $('qaBienTheId').value = state.bt ? state.bt.id : '';
+        var ton = state.bt ? state.bt.ton : co.reduce(function (s, v) { return s + v.ton; }, 0);
+        $('qaTon').textContent = ton + ' sản phẩm có sẵn';
+        $('qaLoi').textContent = '';
+        kep();
+    }
+
+    function chonMau(ten) {
+        state.mau = ten; state.bt = null;
+        veAnh(); veMau(); veSize(); capNhat();
+    }
+    function chonSize(v) {
+        state.bt = v;
+        veSize(); capNhat();
+    }
+
+    function mo(sp) {
+        SP = sp; state = { mau: null, bt: null };
+        $('qaTen').textContent = sp.ten;
+        $('qaXemCT').setAttribute('href', modalEl.getAttribute('data-ct-url') + '/' + sp.id);
+        $('qaSoLuong').value = 1;
+        var dau = mauList().filter(function (m) { return sp.bt.some(function (v) { return v.mau === m.ten && coHang(v); }); })[0];
+        state.mau = dau ? dau.ten : null;
+        veAnh(); veMau(); veSize(); capNhat();
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.js-chon-phan-loai') : null;
+        if (!b) return;
+        e.preventDefault();
+        try { mo(JSON.parse(b.getAttribute('data-sp'))); } catch (err) { console.error(err); }
+    });
+
+    $('qaGiam').addEventListener('click', function () { $('qaSoLuong').value = (parseInt($('qaSoLuong').value, 10) || 1) - 1; kep(); });
+    $('qaTang').addEventListener('click', function () { $('qaSoLuong').value = (parseInt($('qaSoLuong').value, 10) || 1) + 1; kep(); });
+    $('qaSoLuong').addEventListener('change', kep);
+
+    $('qaForm').addEventListener('submit', function (e) {
+        if (!state.bt) {
+            e.preventDefault();
+            $('qaLoi').textContent = 'Vui lòng chọn size' + (mauList().length > 1 ? ' và màu sắc' : '') + ' trước khi thêm vào giỏ hàng.';
+        }
+    });
+})();
+</script>

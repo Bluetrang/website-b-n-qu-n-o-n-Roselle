@@ -1,0 +1,111 @@
+﻿@model IEnumerable<QuanLyBanQuanAo.Models.SanPham>
+@{
+    ViewData["Title"] = "Quản lý Sản phẩm & Kho";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+    var danhMucs = ViewBag.DanhMucs as List<QuanLyBanQuanAo.Models.DanhMuc>;
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-danger">🛍️ QUẢN LÝ SẢN PHẨM & TỒN KHO</h3>
+            <p class="text-muted mb-0">Theo dõi danh sách sản phẩm, giá bán và cấu hình biến thể</p>
+        </div>
+        <a asp-action="Them" class="btn btn-danger rounded-pill px-4 fw-bold">+ Thêm sản phẩm mới 🌸</a>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success rounded-3 mb-4 shadow-sm">@TempData["ThongBao"]</div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+        <form method="get" asp-action="Index" class="row g-3">
+            <div class="col-md-6">
+                <input type="text" name="tuKhoa" class="form-control rounded-pill" placeholder="🔍 Tìm kiếm theo tên sản phẩm..." />
+            </div>
+            <div class="col-md-4">
+                <select name="danhMucId" class="form-select rounded-pill">
+                    <option value="">Tất cả danh mục</option>
+                    @if (danhMucs != null)
+                    {
+                        foreach (var dm in danhMucs)
+                        {
+                            <option value="@dm.DanhMucId">@dm.TenDanhMuc</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-danger w-100 rounded-pill">Lọc</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Danh mục</th>
+                        <th>Giá niêm yết</th>
+                        <th>Tổng tồn</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var tongTon = item.BienTheSanPhams?.Sum(b => b.SoLuongTon) ?? 0;
+                        <tr>
+                            <td>
+                                <img src="@Url.Content(item.HinhAnhChinh?.StartsWith("/") == true ? item.HinhAnhChinh : "~/images/" + item.HinhAnhChinh)"
+                                     class="rounded-3" style="width: 50px; height: 60px; object-fit: cover;"
+                                     onerror="this.src='/images/placeholder.jpg'" />
+                            </td>
+                            <td class="fw-bold">@item.TenSanPham</td>
+                            <td><span class="badge bg-light text-dark border">@item.DanhMuc?.TenDanhMuc</span></td>
+                            <td class="fw-semibold text-danger">@item.GiaNiemYet.ToString("N0")đ</td>
+                            <td>
+                                <span class="badge @(tongTon > 5 ? "bg-success" : "bg-warning text-dark")">
+                                    @tongTon sản phẩm
+                                </span>
+                            </td>
+                            <td>
+
+                                @if (item.TrangThai == "DangBan" || item.TrangThai == "HoatDong")
+                                {
+                                    <span class="badge bg-success bg-opacity-10 text-success">Đang bán</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary">Ngừng bán</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="ThemBienThe" asp-route-id="@item.SanPhamId" class="btn btn-sm btn-outline-primary rounded-pill me-1">
+                                    + Biến thể (@(item.BienTheSanPhams?.Count ?? 0))
+                                </a>
+                                <a asp-action="Sua" asp-route-id="@item.SanPhamId" class="btn btn-sm btn-outline-secondary rounded-pill me-1">Sửa</a>
+                                <form asp-action="DoiTrangThai" asp-route-id="@item.SanPhamId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                        @(item.TrangThai == "DangBan" ? "Ẩn" : "Hiện")
+                                    </button>
+                                </form>
+                                <form asp-action="Xoa" asp-route-id="@item.SanPhamId" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xóa sản phẩm &quot;@item.TenSanPham&quot;? Nếu đã có đơn hàng, sản phẩm chỉ chuyển sang Ngừng bán.');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-danger rounded-pill">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model DonHang
+@{ViewData["Title"]="Bàn giao đơn hàng";}
+<div class="card form-card">
+<h2>Đơn #@Model.MaDonHang</h2>
+<p>@Model.HoTenNguoiNhan · @Model.SoDienThoaiNhan<br>@Model.DiaChiNhan</p>
+@if(RoselleUi.DaXacNhanChuaGiao(Model.TrangThaiDonHang)){
+<form asp-action="BanGiao" method="post">
+<input type="hidden" name="id" value="@Model.DonHangId">
+<div asp-validation-summary="All">
+</div>
+<div class="form-field">
+<label for="carrier">Đơn vị vận chuyển</label>
+<select id="carrier" name="carrier" required>
+<option>Giao Hàng Nhanh</option>
+<option>Giao Hàng Tiết Kiệm</option>
+<option>Viettel Post</option>
+</select>
+</div>
+<div class="form-field">
+<label for="tracking">Mã vận đơn</label>
+<input id="tracking" name="tracking" maxlength="100" required>
+</div>
+<div class="actions">
+<a class="button" asp-action="Index">Hủy</a>
+<button class="primary">Xác nhận bàn giao</button>
+</div>
+</form>
+}else{<p>Đơn đang ở trạng thái @RoselleUi.TrangThai(Model.TrangThaiDonHang), không thể bàn giao lại.</p>
+<a class="button" asp-action="Index">Quay lại</a>}
+</div>

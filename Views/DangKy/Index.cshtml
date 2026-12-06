@@ -1,0 +1,104 @@
+﻿@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+}
+<style>
+    .au-wrap { min-height: 70vh; display: flex; align-items: center; }
+    .au-card { border: 0; border-radius: 24px; box-shadow: 0 8px 30px rgba(224,82,127,.15); overflow: hidden; }
+    .au-side { background: linear-gradient(160deg, #ffe4ee 0%, #fff0f5 60%, #fff 100%); padding: 2.5rem 2rem; display: flex; flex-direction: column; justify-content: center; }
+    .au-side h3 { color: #e0527f; font-weight: 800; letter-spacing: .04em; }
+    .au-side li { margin-bottom: .6rem; color: #555; }
+    .au-form { padding: 2.5rem 2.2rem; }
+    .au-form h2 { font-weight: 800; color: #e0527f; }
+    .au-input { border-radius: 12px; padding: .7rem .95rem; }
+    .au-input:focus { border-color: #e0527f; box-shadow: 0 0 0 .2rem rgba(224,82,127,.15); }
+    .au-pass { position: relative; }
+    .au-pass .au-eye { position: absolute; right: .6rem; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #888; font-size: .85rem; padding: .2rem .5rem; }
+    .au-btn { background: #e0527f; border: 0; color: #fff; border-radius: 999px; padding: .75rem; font-weight: 700; letter-spacing: .03em; }
+    .au-btn:hover { background: #c93b67; color: #fff; }
+    .au-hint { font-size: .8rem; color: #888; }
+</style>
+
+<div class="container au-wrap my-4" style="max-width: 920px;">
+    <div class="card au-card w-100">
+        <div class="row g-0">
+            <div class="col-md-5 au-side d-none d-md-flex">
+                <h3 class="mb-3">Tạo tài khoản 🌸</h3>
+                <p class="text-muted">Tài khoản <b>khách hàng</b> ROSELLE giúp bạn:</p>
+                <ul class="list-unstyled small mb-0">
+                    <li>✅ Mua sắm nhanh, lưu giỏ hàng của riêng bạn</li>
+                    <li>✅ Theo dõi tình trạng và ngày dự kiến giao đơn hàng</li>
+                    <li>✅ Tích điểm cho mỗi đơn hàng</li>
+                </ul>
+            </div>
+            <div class="col-md-7 au-form bg-white">
+                <h2 class="mb-1">Đăng ký</h2>
+                <p class="text-muted small mb-4">Điền thông tin bên dưới, chỉ mất chưa tới một phút.</p>
+
+                @if (ViewBag.Loi != null)
+                {
+                    <div class="alert alert-danger rounded-3">@ViewBag.Loi</div>
+                }
+
+                <form asp-controller="DangKy" asp-action="Index" method="post" id="formDangKy">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Họ và tên</label>
+                        <input type="text" name="hoTen" value="@ViewBag.HoTen" class="form-control au-input" placeholder="Nhập họ và tên" maxlength="150" autocomplete="name" required />
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label class="form-label fw-semibold">Số điện thoại</label>
+                            <input type="tel" name="soDienThoai" value="@ViewBag.SoDienThoai" class="form-control au-input" placeholder="Số điện thoại" maxlength="20" autocomplete="tel" required />
+                            <div class="au-hint mt-1">Dùng để đăng nhập</div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" name="email" value="@ViewBag.Email" class="form-control au-input" placeholder="Email" maxlength="255" autocomplete="email" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mật khẩu</label>
+                        <div class="au-pass">
+                            <input type="password" name="matKhau" id="matKhau" class="form-control au-input pe-5" placeholder="Ít nhất 8 ký tự" minlength="8" autocomplete="new-password" required />
+                            <button type="button" class="au-eye" tabindex="-1">Hiện</button>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Xác nhận mật khẩu</label>
+                        <div class="au-pass">
+                            <input type="password" name="xacNhanMatKhau" id="xacNhan" class="form-control au-input pe-5" placeholder="Nhập lại mật khẩu" autocomplete="new-password" required />
+                            <button type="button" class="au-eye" tabindex="-1">Hiện</button>
+                        </div>
+                        <div class="small text-danger mt-1" id="loiKhop" style="display:none;">Mật khẩu xác nhận chưa khớp.</div>
+                    </div>
+
+                    <button type="submit" class="au-btn w-100 mt-3">ĐĂNG KÝ</button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <span class="text-muted small">Đã có tài khoản?</span>
+                    <a asp-controller="DangNhap" asp-action="Index" class="fw-bold text-decoration-none ms-1" style="color:#e0527f;">Đăng nhập</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('.au-eye').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var i = b.parentElement.querySelector('input');
+            var an = i.type === 'password';
+            i.type = an ? 'text' : 'password';
+            b.textContent = an ? 'Ẩn' : 'Hiện';
+        });
+    });
+</script>
+<script>
+    document.getElementById('formDangKy').addEventListener('submit', function (e) {
+        var khop = document.getElementById('matKhau').value === document.getElementById('xacNhan').value;
+        document.getElementById('loiKhop').style.display = khop ? 'none' : 'block';
+        if (!khop) e.preventDefault();
+    });
+</script>

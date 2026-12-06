@@ -1,0 +1,117 @@
+﻿@model IEnumerable<QuanLyBanQuanAo.Models.DonHang>
+@using QuanLyBanQuanAo.Models
+@{
+    ViewData["Title"] = "Xử lý đơn hàng - ROSELLE Cổng Quản trị";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+    string tab = ViewBag.CurrentTab as string ?? "TatCa";
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-danger">🛍️ XỬ LÝ ĐƠN HÀNG ROSELLE</h3>
+            <p class="text-muted mb-0">Tiếp nhận, kiểm tra sản phẩm, đóng gói và bàn giao vận chuyển</p>
+        </div>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success rounded-3 mb-4 shadow-sm">@TempData["ThongBao"]</div>
+    }
+
+    <!-- Tabs trạng thái đơn hàng -->
+    <ul class="nav nav-pills mb-4 gap-2">
+        <li class="nav-item">
+            <a class="nav-link rounded-pill @(tab == "TatCa" ? "active bg-danger text-white" : "text-dark bg-light")" asp-action="Index">Tất cả</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link rounded-pill @(tab == "ChoXacNhan" ? "active bg-danger text-white" : "text-dark bg-light")" asp-action="Index" asp-route-trangThai="ChoXacNhan">Chờ xác nhận</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link rounded-pill @(tab == "DangDongGoi" ? "active bg-danger text-white" : "text-dark bg-light")" asp-action="Index" asp-route-trangThai="DangDongGoi">Đang đóng gói</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link rounded-pill @(tab == "DangGiao" ? "active bg-danger text-white" : "text-dark bg-light")" asp-action="Index" asp-route-trangThai="DangGiao">Đang giao</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link rounded-pill @(tab == "HoanThanh" ? "active bg-danger text-white" : "text-dark bg-light")" asp-action="Index" asp-route-trangThai="HoanThanh">Hoàn thành</a>
+        </li>
+    </ul>
+
+    <!-- Bảng danh sách đơn hàng -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Khách hàng</th>
+                        <th>Số điện thoại</th>
+                        <th>Tổng tiền</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">Không có đơn hàng nào ở mục này.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var don in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-danger">#@don.MaDonHang</td>
+                                <td>@don.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="fw-semibold">@don.HoTenNguoiNhan</td>
+                                <td>@don.SoDienThoaiNhan</td>
+                                <td class="fw-bold">@don.TongTien.ToString("N0")đ</td>
+                                <td>
+                                    <div class="small">@ThanhToanHelper.TenPhuongThuc(don.PhuongThucThanhToan)</div>
+                                    @{ var ttt = ThanhToanHelper.TrangThaiThanhToan(don.TrangThaiThanhToan); }
+                                    <span class="badge @ttt.Css">@ttt.Text</span>
+                                </td>
+                                <td>
+                                    @switch (don.TrangThaiDonHang)
+                                    {
+                                        case "ChoXacNhan":
+                                            <span class="badge bg-warning text-dark">Chờ xác nhận</span>
+                                            break;
+                                        case "DangDongGoi":
+                                            <span class="badge bg-info text-white">Đang đóng gói</span>
+                                            break;
+                                        case "DangGiao":
+                                            <span class="badge bg-primary">Đang giao</span>
+                                            break;
+                                        case "HoanThanh":
+                                            <span class="badge bg-success">Hoàn thành</span>
+                                            break;
+                                        case "DaXacNhan":
+                                            <span class="badge bg-info text-dark">Đã xác nhận</span>
+                                            break;
+                                        case "DaHuy":
+                                            <span class="badge bg-danger">Đã hủy</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@don.TrangThaiDonHang</span>
+                                            break;
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="ChiTiet" asp-route-id="@don.DonHangId" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                        Chi tiết đơn →
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

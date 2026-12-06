@@ -1,0 +1,82 @@
+﻿@model QuanLyBanQuanAo.Models.SanPham
+@{
+    ViewData["Title"] = "Sửa sản phẩm";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-danger">SỬA SẢN PHẨM</h4>
+            <p class="text-muted mb-0">@Model.TenSanPham</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">← Quay lại danh sách</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                @if (ViewBag.Loi != null)
+                {
+                    <div class="alert alert-danger rounded-3">@ViewBag.Loi</div>
+                }
+                <form asp-action="Sua" asp-route-id="@Model.SanPhamId" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tên sản phẩm</label>
+                        <input name="TenSanPham" value="@Model.TenSanPham" class="form-control rounded-3" maxlength="200" required />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Danh mục</label>
+                            <select name="DanhMucId" class="form-select rounded-3" asp-items="ViewBag.DanhMucId" required></select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Giá niêm yết (VNĐ)</label>
+                            <input name="GiaNiemYet" type="number" min="0" step="1000" value="@Model.GiaNiemYet.ToString("0")" class="form-control rounded-3" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mô tả</label>
+                        <textarea name="MoTa" rows="4" class="form-control rounded-3">@Model.MoTa</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Hướng dẫn chọn size</label>
+                        <textarea name="HuongDanSize" rows="2" class="form-control rounded-3">@Model.HuongDanSize</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Ảnh đại diện</label>
+                        <div class="mb-2">
+                            @if (!string.IsNullOrEmpty(Model.HinhAnhChinh))
+                            {
+                                <img src="@Url.Content(Model.HinhAnhChinh.StartsWith("/") ? Model.HinhAnhChinh : "~/images/" + Model.HinhAnhChinh)"
+                                     alt="@Model.TenSanPham" class="rounded-3 border"
+                                     style="width: 120px; height: 150px; object-fit: cover;"
+                                     onerror="this.onerror=null; this.src='/images/placeholder.jpg';" />
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa có ảnh</span>
+                            }
+                        </div>
+                        <input type="file" name="fileAnh" accept="image/*" class="form-control rounded-3" />
+                        <div class="form-text">Để trống nếu muốn giữ ảnh hiện tại.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-2">
+                        <a asp-action="ThemBienThe" asp-route-id="@Model.SanPhamId" class="btn btn-outline-primary rounded-pill px-4">Quản lý biến thể</a>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Hủy</a>
+                            <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Lưu thay đổi</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

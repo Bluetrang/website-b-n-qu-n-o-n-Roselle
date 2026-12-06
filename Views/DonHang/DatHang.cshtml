@@ -1,0 +1,112 @@
+﻿@model QuanLyBanQuanAo.Models.GioHang
+@{
+    ViewData["Title"] = "Thanh toán";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+    var khachHang = ViewBag.KhachHang as QuanLyBanQuanAo.Models.KhachHang;
+    decimal tongTien = Model.ChiTietGioHangs.Sum(c => (c.BienThe?.GiaBan ?? c.BienThe?.SanPham?.GiaNiemYet ?? 0) * c.SoLuong);
+}
+
+<style>
+    .pay-options { display: grid; gap: .75rem; }
+    .pay-opt { display: flex; align-items: center; gap: .9rem; padding: .85rem 1rem; border: 1.5px solid #e5e5e5; border-radius: 14px; cursor: pointer; transition: all .15s ease; margin: 0; }
+    .pay-opt:hover { border-color: #e0527f; }
+    .pay-opt input { accent-color: #e0527f; width: 18px; height: 18px; flex-shrink: 0; }
+    .pay-opt:has(input:checked) { border-color: #e0527f; background: #fff7fa; box-shadow: 0 2px 10px rgba(224,82,127,.15); }
+    .pay-icon { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+    .pay-text { display: flex; flex-direction: column; line-height: 1.35; }
+    .pay-text small { color: #777; }
+</style>
+<div class="container my-5">
+    <h2 class="fw-bold mb-4">THÔNG TIN XÁC NHẬN ĐẶT HÀNG</h2>
+
+    @if (TempData["LoiGioHang"] != null)
+    {
+        <div class="alert alert-danger rounded-3">@TempData["LoiGioHang"]</div>
+    }
+    @if (ViewBag.Loi != null)
+    {
+        <div class="alert alert-danger rounded-3">@ViewBag.Loi</div>
+    }
+    <form asp-controller="DonHang" asp-action="DatHang" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">1. Người nhận hàng</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Họ và tên</label>
+                        <input type="text" name="hoTenNguoiNhan" value="@khachHang?.HoTen" class="form-control rounded-3" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số điện thoại</label>
+                        <input type="tel" name="soDienThoaiNhan" value="@khachHang?.SoDienThoai" class="form-control rounded-3" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ giao hàng</label>
+                        <textarea name="diaChiNhan" class="form-control rounded-3" rows="3" required>@khachHang?.DiaChi</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú đơn hàng (nếu có)</label>
+                        <input type="text" name="ghiChu" class="form-control rounded-3" placeholder="Ví dụ: Giao giờ hành chính..." />
+                    </div>
+
+                    <h5 class="fw-bold mt-4 mb-3">2. Phương thức thanh toán</h5>
+                    <div class="pay-options">
+                        <label class="pay-opt">
+                            <input type="radio" name="phuongThucThanhToan" value="COD" checked />
+                            <span class="pay-icon" style="background:#fff4e5;">💵</span>
+                            <span class="pay-text">
+                                <strong>Thanh toán khi nhận hàng (COD)</strong>
+                                <small>Trả tiền mặt cho nhân viên giao hàng khi nhận được sản phẩm.</small>
+                            </span>
+                        </label>
+                        <label class="pay-opt">
+                            <input type="radio" name="phuongThucThanhToan" value="CHUYENKHOAN" />
+                            <span class="pay-icon" style="background:#e8f1ff;">🏦</span>
+                            <span class="pay-text">
+                                <strong>Chuyển khoản ngân hàng</strong>
+                                <small>Quét mã QR VietQR bằng app ngân hàng, số tiền và nội dung được điền sẵn.</small>
+                            </span>
+                        </label>
+                        <label class="pay-opt">
+                            <input type="radio" name="phuongThucThanhToan" value="MOMO" />
+                            <span class="pay-icon" style="background:#fde7f1; color:#a50064; font-weight:800;">M</span>
+                            <span class="pay-text">
+                                <strong>Ví MoMo</strong>
+                                <small>Chuyển tiền qua ví MoMo bằng mã QR hoặc số điện thoại của shop.</small>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="small text-muted mt-2" id="payNote">Với chuyển khoản và MoMo, sau khi bấm xác nhận bạn sẽ được chuyển sang trang hướng dẫn thanh toán.</div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Sản phẩm thanh toán</h5>
+                    @foreach (var item in Model.ChiTietGioHangs)
+                    {
+                        var donGia = item.BienThe?.GiaBan ?? item.BienThe?.SanPham?.GiaNiemYet ?? 0;
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <div class="fw-semibold">@item.BienThe?.SanPham?.TenSanPham</div>
+                                <small class="text-muted">x@item.SoLuong | @item.BienThe?.MauSac?.TenMau / Size @item.BienThe?.KichCo?.TenKichCo</small>
+                            </div>
+                            <span class="fw-bold">@((donGia * item.SoLuong).ToString("N0"))đ</span>
+                        </div>
+                    }
+                    <hr />
+                    <div class="small mb-3 p-2 rounded-3" style="background:#f8fbf9; border:1px solid #d9efe3;">
+                        🚚 Dự kiến nhận hàng: <b>@GiaoHangHelper.ChuoiDuKien(DateTime.Now)</b><br />
+                        <span class="text-success">Phí ship 0đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="fw-bold fs-5">Tổng tiền</span>
+                        <span class="fw-bold text-danger fs-4">@tongTien.ToString("N0")đ</span>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100 py-2 rounded-pill fw-bold">XÁC NHẬN ĐẶT HÀNG ✨</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

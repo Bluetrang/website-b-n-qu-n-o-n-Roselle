@@ -1,0 +1,65 @@
+﻿@model QuanLyBanQuanAo.Models.SanPham
+@{
+    ViewData["Title"] = "Thêm sản phẩm mới";
+    Layout = "~/Views/Shared/_LayoutKhachHang.cshtml";
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-danger">THÊM SẢN PHẨM MỚI</h4>
+            <p class="text-muted mb-0">Nhập thông tin chung, sau đó tạo biến thể (kích cỡ, màu sắc, tồn kho) ở bước kế tiếp</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">← Quay lại danh sách</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <form asp-action="Them" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="TenSanPham" class="form-label fw-semibold">Tên sản phẩm</label>
+                        <input asp-for="TenSanPham" class="form-control rounded-3" maxlength="200" required />
+                        <span asp-validation-for="TenSanPham" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DanhMucId" class="form-label fw-semibold">Danh mục</label>
+                            <select asp-for="DanhMucId" class="form-select rounded-3" asp-items="ViewBag.DanhMucId" required></select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="GiaNiemYet" class="form-label fw-semibold">Giá niêm yết (VNĐ)</label>
+                            <input asp-for="GiaNiemYet" type="number" min="0" step="1000" class="form-control rounded-3" required />
+                            <span asp-validation-for="GiaNiemYet" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MoTa" class="form-label fw-semibold">Mô tả</label>
+                        <textarea asp-for="MoTa" rows="4" class="form-control rounded-3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HuongDanSize" class="form-label fw-semibold">Hướng dẫn chọn size</label>
+                        <textarea asp-for="HuongDanSize" rows="2" class="form-control rounded-3" placeholder="Ví dụ: S: 45-50kg, M: 50-55kg..."></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Ảnh đại diện</label>
+                        <input type="file" name="fileAnh" accept="image/*" class="form-control rounded-3" />
+                        <div class="form-text">Ảnh được lưu vào thư mục wwwroot/images.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Hủy</a>
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Lưu và thêm biến thể →</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,33 @@
+﻿@using QuanLyBanQuanAo.Helpers
+@model List<HoaDon>
+@{ViewData["Title"]="Quản lý hóa đơn";}
+@section Actions{<a class="button primary" asp-action="Lap">＋ Lập hóa đơn</a>}
+<div class="card table-scroll">
+<table>
+<thead>
+<tr>
+<th>SỐ HÓA ĐƠN</th>
+<th>ĐƠN HÀNG</th>
+<th>KHÁCH HÀNG</th>
+<th>NGÀY LẬP</th>
+<th>TỔNG TIỀN</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>@foreach(var h in Model){<tr>
+<td>@h.SoHoaDon</td>
+<td>
+<a asp-controller="QuanLyDonHang" asp-action="ChiTiet" asp-route-id="@h.DonHangId">@h.DonHang.MaDonHang</a>
+</td>
+<td>@h.DonHang.HoTenNguoiNhan</td>
+<td>@h.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+<td>@RoselleUi.Tien(h.TongTien)</td>
+<td>
+<a class="text-btn" asp-action="In" asp-route-id="@h.HoaDonId">Xem & in ↗</a>
+</td>
+</tr>}@if(!Model.Any()){<tr>
+<td colspan="6" class="empty">Chưa có hóa đơn.</td>
+</tr>}</tbody>
+</table>
+</div>
